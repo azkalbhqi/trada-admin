@@ -40,7 +40,7 @@ export default function LoginPage() {
         } else {
           setNotice(
             res.message ||
-              "Account created. Please check your email to confirm, then sign in."
+            "Account created. Please check your email to confirm, then sign in."
           );
           setMode("login");
         }
@@ -61,9 +61,7 @@ export default function LoginPage() {
             alt="TRADA Market Analyst"
             className="h-12 sm:h-14 w-auto object-contain object-left"
           />
-          <p className="text-[10px] font-mono text-gray-500 uppercase tracking-[0.25em]">
-            Supabase_Auth_Gateway
-          </p>
+
         </div>
 
         <div className="flex gap-2 p-1 bg-white/5 rounded-2xl my-6 border border-white/5">
@@ -73,11 +71,10 @@ export default function LoginPage() {
               setMode("login");
               setError("");
             }}
-            className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
-              mode === "login"
+            className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${mode === "login"
                 ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
                 : "text-gray-400 hover:text-white"
-            }`}
+              }`}
           >
             Sign In
           </button>
@@ -87,11 +84,10 @@ export default function LoginPage() {
               setMode("register");
               setError("");
             }}
-            className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${
-              mode === "register"
+            className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${mode === "register"
                 ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
                 : "text-gray-400 hover:text-white"
-            }`}
+              }`}
           >
             Register
           </button>
