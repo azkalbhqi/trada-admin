@@ -2,30 +2,52 @@
 
 import { useEffect, useState } from "react";
 import { getDashboardStats, DashboardStats } from "@/services/dashboard";
-import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Activity, 
-  BarChart3, 
-  Zap, 
-  TrendingUp, 
-  LayoutDashboard, 
-  RefreshCw, 
-  Clock, 
+import {
+  AdminSignalStats,
+  getAllAdminsStats,
+  getMyAdminStats,
+} from "@/services/admin";
+import { AuthUser, getStoredUser } from "@/services/auth";
+import { motion } from "framer-motion";
+import {
+  Activity,
+  BarChart3,
+  Zap,
+  TrendingUp,
+  LayoutDashboard,
+  RefreshCw,
   ChevronRight,
   ShieldCheck,
-  Circle
+  Circle,
+  Scale,
+  Award,
 } from "lucide-react";
 import Link from "next/link";
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardStats | null>(null);
+  const [myStats, setMyStats] = useState<AdminSignalStats | null>(null);
+  const [allAdminStats, setAllAdminStats] = useState<AdminSignalStats[]>([]);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchDashboard = async () => {
     try {
       setLoading(true);
-      const res = await getDashboardStats();
+      const currentUser = getStoredUser();
+      setUser(currentUser);
+
+      const [res, mine, allAdmins] = await Promise.all([
+        getDashboardStats(),
+        getMyAdminStats().catch(() => null),
+        currentUser?.role === "superadmin"
+          ? getAllAdminsStats().catch(() => [])
+          : Promise.resolve([]),
+      ]);
+
       setData(res);
+      setMyStats(mine);
+      setAllAdminStats(allAdmins);
     } catch (err) {
       console.error(err);
     } finally {
@@ -73,13 +95,89 @@ export default function DashboardPage() {
           </button>
         </header>
 
-        {/* Top Tier Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <StatCard title="Total Signals" value={data.totalSignals} icon={<BarChart3 size={20} />} color="blue" delay={0.1} />
-          <StatCard title="Active Signals" value={data.activeSignals} icon={<Activity size={20} />} color="emerald" delay={0.2} />
-          <StatCard title="Running Signals" value={data.runningSignals} icon={<Zap size={20} />} color="amber" delay={0.3} />
-          <StatCard title="Win Rate" value={`${data.profitRate}%`} icon={<TrendingUp size={20} />} color="emerald" delay={0.4} />
+        {/* Top Tier Stats (Personal Admin Performance + System Overview) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <StatCard
+            title="My Win Rate"
+            value={`${myStats?.winrate ?? data.profitRate}%`}
+            icon={<TrendingUp size={20} />}
+            color="emerald"
+            delay={0.1}
+          />
+          <StatCard
+            title="My Mean RR"
+            value={`${myStats?.meanRR ?? 0}R`}
+            icon={<Scale size={20} />}
+            color="blue"
+            delay={0.2}
+          />
+          <StatCard
+            title="My Signals"
+            value={myStats?.totalSignals ?? data.totalSignals}
+            icon={<BarChart3 size={20} />}
+            color="blue"
+            delay={0.3}
+          />
+          <StatCard
+            title="Active / Running"
+            value={`${data.activeSignals} / ${data.runningSignals}`}
+            icon={<Zap size={20} />}
+            color="amber"
+            delay={0.4}
+          />
         </div>
+
+        {/* Superadmin: All Admins Performance Leaderboard */}
+        {user?.role === "superadmin" && allAdminStats.length > 0 && (
+          <div className="mb-10 bg-[#121214] border border-white/10 rounded-[2rem] p-6 shadow-2xl">
+            <div className="flex items-center gap-2 mb-4">
+              <Award size={18} className="text-purple-400" />
+              <h2 className="text-xs font-black uppercase tracking-[0.2em] text-purple-300">
+                Admin_Performance_Matrix
+              </h2>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-white/10 text-[10px] font-black uppercase tracking-widest text-gray-500">
+                    <th className="py-3 px-4">Admin</th>
+                    <th className="py-3 px-4">Role</th>
+                    <th className="py-3 px-4">Signals</th>
+                    <th className="py-3 px-4">Profit / Loss</th>
+                    <th className="py-3 px-4">Winrate</th>
+                    <th className="py-3 px-4">Mean RR</th>
+                    <th className="py-3 px-4">Infos</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {allAdminStats.map((item) => (
+                    <tr key={item.admin.id} className="hover:bg-white/[0.02]">
+                      <td className="py-3 px-4 font-bold text-white">
+                        {item.admin.username}
+                      </td>
+                      <td className="py-3 px-4 font-mono text-gray-400 uppercase">
+                        {item.admin.role}
+                      </td>
+                      <td className="py-3 px-4 font-mono">{item.totalSignals}</td>
+                      <td className="py-3 px-4 font-mono">
+                        <span className="text-emerald-400">{item.profitSignals}W</span>
+                        {" / "}
+                        <span className="text-rose-400">{item.lossSignals}L</span>
+                      </td>
+                      <td className="py-3 px-4 font-mono text-emerald-400 font-bold">
+                        {item.winrate}%
+                      </td>
+                      <td className="py-3 px-4 font-mono text-blue-400 font-bold">
+                        {item.meanRR}R
+                      </td>
+                      <td className="py-3 px-4 font-mono">{item.infoCount}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {/* Main Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -185,12 +283,12 @@ export default function DashboardPage() {
                           {/* Trade Side Badge */}
                           <span
                             className={`px-2 py-0.5 rounded-md text-[8px] font-black uppercase tracking-widest border transition-all duration-300 ${
-                              s.type === "long"
+                              s.type?.toLowerCase() === "long"
                                 ? "text-emerald-400 border-emerald-400/20 bg-emerald-400/10 shadow-[0_0_10px_rgba(52,211,153,0.05)]"
                                 : "text-rose-400 border-rose-400/20 bg-rose-400/10 shadow-[0_0_10px_rgba(251,113,133,0.05)]"
                             }`}
                           >
-                            {s.type === "long" ? "▲ Buy" : "▼ Sell"}
+                            {s.type?.toLowerCase() === "long" ? "▲ Buy" : "▼ Sell"}
                           </span>
                         </div>
                       </div>

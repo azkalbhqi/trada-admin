@@ -16,25 +16,46 @@ export async function apiFetch<T>(
 
   let url = `${BASE_URL}${endpoint}`;
 
-  // Handle query params
   if (params) {
     const query = new URLSearchParams(
       Object.entries(params).reduce((acc, [key, value]) => {
-        acc[key] = String(value);
+        if (value !== undefined && value !== null && value !== "") {
+          acc[key] = String(value);
+        }
         return acc;
       }, {} as Record<string, string>)
     ).toString();
 
-    url += `?${query}`;
+    if (query) {
+      url += `?${query}`;
+    }
   }
 
+  const token =
+    typeof window !== "undefined"
+      ? localStorage.getItem("trada_access_token")
+      : null;
+
   const res = await fetch(url, {
+    ...fetchOptions,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(fetchOptions.headers || {}),
     },
-    ...fetchOptions,
   });
+
+  if (res.status === 401 && typeof window !== "undefined") {
+    const isAuthEndpoint = endpoint.startsWith("/auth/login") || endpoint.startsWith("/auth/register");
+    if (!isAuthEndpoint) {
+      localStorage.removeItem("trada_access_token");
+      localStorage.removeItem("trada_refresh_token");
+      localStorage.removeItem("trada_user");
+      if (window.location.pathname !== "/login") {
+        window.location.href = "/login";
+      }
+    }
+  }
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));

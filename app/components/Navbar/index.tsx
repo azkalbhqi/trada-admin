@@ -1,24 +1,33 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { NAV_LINKS } from "./navlinks";
-import { Menu, X, Cpu, Activity } from "lucide-react";
+import { AuthUser, logout } from "@/services/auth";
+import { Menu, X, Cpu, Activity, LogOut, Shield } from "lucide-react";
 
-export default function Navbar() {
+export default function Navbar({ user }: { user: AuthUser | null }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
 
-  // Disable scroll when sidebar open
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "auto";
   }, [isOpen]);
 
+  const handleLogout = async () => {
+    await logout();
+    router.replace("/login");
+  };
+
+  const visibleLinks = NAV_LINKS.filter((link) =>
+    user ? link.roles.includes(user.role) : false
+  );
+
   return (
     <>
-      {/* OVERLAY */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -31,7 +40,6 @@ export default function Navbar() {
         )}
       </AnimatePresence>
 
-      {/* SIDEBAR */}
       <div
         onClick={(e) => e.stopPropagation()}
         className={`
@@ -42,8 +50,7 @@ export default function Navbar() {
           md:translate-x-0
         `}
       >
-        {/* LOGO */}
-        <div className="flex justify-between items-center mb-12">
+        <div className="flex justify-between items-center mb-10">
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
               <Cpu size={22} className="text-blue-500 animate-pulse" />
@@ -56,7 +63,6 @@ export default function Navbar() {
             </span>
           </div>
 
-          {/* Close mobile */}
           <button
             className="md:hidden p-2 hover:bg-white/5 rounded-full transition-colors"
             onClick={() => setIsOpen(false)}
@@ -65,13 +71,34 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* NAVIGATION */}
-        <nav className="flex flex-col gap-3">
+        {user && (
+          <div className="mb-8 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between">
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-white truncate">
+                {user.username}
+              </p>
+              <p className="text-[10px] font-mono text-gray-500 truncate">
+                {user.email}
+              </p>
+            </div>
+            <span
+              className={`ml-2 px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border ${
+                user.role === "superadmin"
+                  ? "bg-purple-500/15 text-purple-300 border-purple-500/30"
+                  : "bg-blue-500/15 text-blue-300 border-blue-500/30"
+              }`}
+            >
+              {user.role}
+            </span>
+          </div>
+        )}
+
+        <nav className="flex flex-col gap-2">
           <p className="text-[10px] font-black text-gray-700 uppercase tracking-widest mb-2 ml-4">
             Navigation_Menu
           </p>
 
-          {NAV_LINKS.map((link) => {
+          {visibleLinks.map((link) => {
             const isActive = pathname === link.path;
 
             return (
@@ -81,7 +108,6 @@ export default function Navbar() {
                 onClick={() => setIsOpen(false)}
                 className="relative group outline-none"
               >
-                {/* Active Background */}
                 {isActive && (
                   <motion.div
                     layoutId="nav-active"
@@ -102,7 +128,7 @@ export default function Navbar() {
                 >
                   <span
                     className={`text-xs font-black uppercase tracking-widest ${
-                      isActive ? "opacity-100" : "opacity-50"
+                      isActive ? "opacity-100" : "opacity-60"
                     }`}
                   >
                     {link.name}
@@ -117,25 +143,33 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* FOOTER */}
-        <div className="mt-auto px-4 flex items-center justify-between">
-          <div className="flex flex-col">
-            <span className="text-[10px] font-black text-white tracking-widest">
-              © 2026
-            </span>
-            <span className="text-[8px] font-mono text-gray-700 uppercase">
-              Ver_2.4.0_Stable
-            </span>
+        <div className="mt-auto space-y-4">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 transition-all text-[10px] font-black uppercase tracking-widest"
+          >
+            <LogOut size={14} />
+            Disconnect
+          </button>
+
+          <div className="px-4 flex items-center justify-between">
+            <div className="flex flex-col">
+              <span className="text-[10px] font-black text-white tracking-widest flex items-center gap-1">
+                <Shield size={10} className="text-blue-500" /> TRADA OS
+              </span>
+              <span className="text-[8px] font-mono text-gray-700 uppercase">
+                Ver_2.5.0_RBAC
+              </span>
+            </div>
+            <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
           </div>
-          <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
         </div>
       </div>
 
-      {/* FLOATING MOBILE MENU BUTTON */}
       <motion.div
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className={`md:hidden relative left-20 z-50 transition ${
+        className={`md:hidden fixed top-4 left-4 z-50 transition ${
           isOpen ? "opacity-0 pointer-events-none" : "opacity-100"
         }`}
       >
@@ -143,20 +177,12 @@ export default function Navbar() {
           onClick={() => setIsOpen(true)}
           className="group relative flex items-center justify-center w-12 h-12 bg-[#0d0d0f] border border-white/10 rounded-xl shadow-2xl shadow-blue-500/20 active:scale-95 transition-all"
         >
-          {/* Glow */}
-          <div className="absolute inset-0 bg-blue-500/10 blur-xl group-hover:bg-blue-500/20 transition-all rounded-xl" />
-
-          {/* Icon */}
           <div className="relative flex items-center gap-1">
             <span className="text-blue-500 font-mono text-xs font-bold">
               {">_"}
             </span>
             <Menu size={20} className="text-white" />
           </div>
-
-          {/* Corner accents */}
-          <div className="absolute -top-1 -right-1 w-2 h-2 border-t border-r border-blue-500" />
-          <div className="absolute -bottom-1 -left-1 w-2 h-2 border-b border-l border-blue-500" />
         </button>
       </motion.div>
     </>
