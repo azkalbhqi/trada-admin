@@ -10,6 +10,7 @@ export interface Signal {
   sl_price: string;
   tp_price?: string;
   sender_id?: string;
+  sender?: string;
   created_at?: string;
 }
 

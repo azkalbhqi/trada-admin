@@ -106,7 +106,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-full">
       <Navbar user={user} />
-      <main className="flex-1 md:ml-72">{children}</main>
+      <main className="flex-1 md:ml-72 pt-16 md:pt-0">{children}</main>
     </div>
   );
 }

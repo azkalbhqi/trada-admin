@@ -52,13 +52,12 @@ export default function Navbar({ user }: { user: AuthUser | null }) {
       >
         <div className="flex justify-between items-center mb-10">
           <div className="flex flex-col">
-            <div className="flex items-center gap-2">
-              <Cpu size={22} className="text-blue-500 animate-pulse" />
-              <span className="text-2xl font-black italic tracking-tighter">
-                TRADA
-              </span>
-            </div>
-            <span className="text-[9px] font-mono text-gray-600 uppercase tracking-[0.3em] mt-1 ml-1">
+            <img
+              src="/trada-logo.png"
+              alt="TRADA Market Analyst"
+              className="h-11 w-auto object-contain object-left"
+            />
+            <span className="text-[9px] font-mono text-gray-600 uppercase tracking-[0.3em] mt-2 ml-0.5">
               Mainframe_Access
             </span>
           </div>

@@ -1,2 +1,18 @@
 @import "tailwindcss";
 
+@layer base {
+  .portal-theme {
+    font-family: var(--font-lexend), sans-serif;
+    background-color: #09090b;
+    color: #fafafa;
+  }
+
+  .font-display {
+    font-family: var(--font-comfortaa), sans-serif;
+  }
+
+  .font-numeric {
+    font-family: var(--font-space-mono), monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}

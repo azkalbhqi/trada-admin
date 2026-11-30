@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Information } from "@/services/information";
-import { X, FileText, Send, Info, Terminal } from "lucide-react";
+import { Information, uploadInfoImage } from "@/services/information";
+import { X, FileText, Send, Info, Terminal, Image as ImageIcon, Link2, Upload, Loader2, Trash2 } from "lucide-react";
 
 interface Props {
   isOpen: boolean;
@@ -21,21 +21,54 @@ export default function InformationModal({
   const [form, setForm] = useState({
     title: "",
     body: "",
+    image_url: "",
   });
+  const [imageMode, setImageMode] = useState<"url" | "upload">("url");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (initialData && isOpen) {
       setForm({
         title: initialData.title || "",
         body: initialData.body || "",
+        image_url: initialData.image_url || "",
       });
+      setImageMode("url");
+      setUploadError("");
     } else if (!initialData && isOpen) {
       setForm({
         title: "",
         body: "",
+        image_url: "",
       });
+      setImageMode("url");
+      setUploadError("");
     }
   }, [initialData, isOpen]);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadError("");
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError("Max image size is 5MB.");
+      return;
+    }
+
+    try {
+      setUploading(true);
+      const uploaded = await uploadInfoImage(file);
+      setForm((prev) => ({ ...prev, image_url: uploaded.url }));
+    } catch (err: any) {
+      setUploadError(err?.message || "Failed to upload image");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  };
 
   const inputStyles = "w-full bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-white placeholder:text-gray-600 font-mono text-sm";
   const labelStyles = "text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] mb-2 block ml-1";
@@ -58,7 +91,7 @@ export default function InformationModal({
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            className="relative w-full max-w-lg bg-[#121214] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl"
+            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#121214] border border-white/10 rounded-[2.5rem] shadow-2xl"
           >
             {/* Top Accent Line */}
             <div className="h-1.5 w-full bg-blue-600 shadow-[0_0_15px_rgba(37,99,235,0.4)]" />
@@ -107,16 +140,104 @@ export default function InformationModal({
                   <div className="relative">
                     <textarea
                       placeholder="Type Intelligence body here..."
-                      className={`${inputStyles} h-40 resize-none leading-relaxed`}
+                      className={`${inputStyles} h-36 resize-none leading-relaxed`}
                       value={form.body}
                       onChange={(e) => setForm({ ...form, body: e.target.value })}
                     />
                     <div className="absolute bottom-3 right-4">
                        <span className="text-[9px] font-mono text-gray-600 uppercase tracking-tighter">
-                         Chars: {form.body.slice(0, 10)}
+                         Chars: {form.body.length}
                        </span>
                     </div>
                   </div>
+                </div>
+
+                {/* Image Attachment (URL or Upload) */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1 flex items-center gap-1.5">
+                      <ImageIcon size={12} className="text-blue-500" /> Visual_Attachment (Optional)
+                    </label>
+                    <div className="flex bg-white/5 border border-white/10 rounded-lg p-0.5 text-[10px] font-mono">
+                      <button
+                        type="button"
+                        onClick={() => setImageMode("url")}
+                        className={`px-2.5 py-1 rounded-md flex items-center gap-1 transition-all ${
+                          imageMode === "url" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"
+                        }`}
+                      >
+                        <Link2 size={11} /> URL
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setImageMode("upload")}
+                        className={`px-2.5 py-1 rounded-md flex items-center gap-1 transition-all ${
+                          imageMode === "upload" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"
+                        }`}
+                      >
+                        <Upload size={11} /> Upload
+                      </button>
+                    </div>
+                  </div>
+
+                  {imageMode === "url" ? (
+                    <input
+                      type="url"
+                      placeholder="https://example.com/chart-or-image.png"
+                      className={inputStyles}
+                      value={form.image_url}
+                      onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+                    />
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                      <button
+                        type="button"
+                        disabled={uploading}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-dashed border-white/20 rounded-xl py-4 text-xs font-mono text-gray-300 transition-all disabled:opacity-50"
+                      >
+                        {uploading ? (
+                          <>
+                            <Loader2 size={16} className="animate-spin text-blue-500" />
+                            Uploading_Image...
+                          </>
+                        ) : (
+                          <>
+                            <Upload size={16} className="text-blue-500" />
+                            Choose Image (JPG, PNG, WEBP, GIF — max 5MB)
+                          </>
+                        )}
+                      </button>
+                      {uploadError && (
+                        <p className="text-xs font-mono text-red-400">{uploadError}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {form.image_url && (
+                    <div className="mt-3 relative rounded-xl overflow-hidden border border-white/10 bg-black/40">
+                      <img
+                        src={form.image_url}
+                        alt="Information preview"
+                        className="w-full max-h-44 object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, image_url: "" })}
+                        title="Remove image"
+                        className="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-red-600 text-white rounded-lg border border-white/10 transition-colors"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Status Note */}

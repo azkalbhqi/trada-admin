@@ -1,10 +1,14 @@
 import { apiFetch } from "./api";
 
+export const DEFAULT_INFO_IMAGE =
+  "https://rykslskqmsjkxpywegii.supabase.co/storage/v1/object/public/default/TRADA.png";
+
 // ===== TYPES =====
 export interface Information {
   id: number;
   title: string;
   body: string; // 🔥 updated from content → body
+  image_url?: string | null;
   sender_id?: string;
   sender?: string;
   created_at?: string;
@@ -67,4 +71,21 @@ export const deleteInfo = async (id: number) => {
     method: "DELETE",
   });
   return unwrap<boolean>(res);
+};
+
+// UPLOAD IMAGE (File -> base64 dataUrl -> backend)
+export const uploadInfoImage = async (file: File): Promise<{ url: string; storage: string }> => {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Failed to read image file"));
+    reader.readAsDataURL(file);
+  });
+
+  const res = await apiFetch("/information/upload-image", {
+    method: "POST",
+    body: JSON.stringify({ dataUrl }),
+  });
+
+  return unwrap<{ url: string; storage: string }>(res);
 };

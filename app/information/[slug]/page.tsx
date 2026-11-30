@@ -2,9 +2,9 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { getInfoDetail, Information } from "@/services/information";
-import { 
-  ChevronLeft, ShieldCheck, Cpu, Globe, Clock, Zap, Lightbulb, Database 
+import { DEFAULT_INFO_IMAGE, getInfoDetail, Information } from "@/services/information";
+import {
+  ChevronLeft, ShieldCheck, Cpu, Globe, Clock, Zap, Lightbulb, Database
 } from "lucide-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -22,7 +22,7 @@ export default function InformationDetailPage() {
     // Splitting by the specific headers used in your data structure
     // Added .replace to clean up the 'Global Alpha: ' prefix if it exists in the first segment
     const sections = info.body.split(/\n\n(?:Possibility|Suggestion): /);
-    
+
     return {
       alpha: sections[0].replace(/^Global Alpha: /, "").trim(),
       possibility: sections[1]?.trim() || "",
@@ -39,12 +39,12 @@ export default function InformationDetailPage() {
       try {
         setLoading(true);
         const numericId = Number(Array.isArray(slug) ? slug[0] : slug);
-        
+
         if (isNaN(numericId)) {
           setLoading(false);
           return;
         }
-        
+
         const data = await getInfoDetail(numericId);
         setInfo(data);
       } catch (err) {
@@ -81,7 +81,7 @@ export default function InformationDetailPage() {
         </h1>
         <p className="text-gray-600 text-[10px] mb-8 uppercase tracking-widest">The requested sector does not exist in the archive.</p>
         <Link href="/information" className="group text-gray-500 hover:text-white flex items-center gap-2 transition-colors border border-white/5 px-4 py-2 rounded-full">
-          <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> 
+          <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
           Return_to_Archive
         </Link>
       </div>
@@ -91,21 +91,21 @@ export default function InformationDetailPage() {
   return (
     <div className="min-h-screen bg-[#0a0a0c] text-white p-4 md:p-12 font-sans selection:bg-blue-500/30">
       <div className="max-w-5xl mx-auto">
-        
+
         {/* TOP NAVIGATION BAR */}
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }} 
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center justify-between mb-10"
         >
-          <button 
+          <button
             onClick={() => router.back()}
             className="group flex items-center gap-2 text-gray-500 hover:text-white transition-colors font-mono text-[10px] uppercase tracking-[0.2em]"
           >
             <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
             Back_to_Archive
           </button>
-          
+
           <div className="hidden md:flex items-center gap-4 text-[10px] font-mono text-gray-600 uppercase tracking-widest">
             <span className="flex items-center gap-1.5"><Clock size={12} /> {new Date().toLocaleTimeString()}</span>
             <span className="w-1 h-1 bg-gray-800 rounded-full" />
@@ -114,7 +114,7 @@ export default function InformationDetailPage() {
         </motion.div>
 
         {/* MAIN DATA CONTAINER */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
@@ -142,22 +142,30 @@ export default function InformationDetailPage() {
             <h1 className="text-4xl md:text-6xl font-black italic tracking-tighter text-white leading-[1.1] uppercase">
               {info.title}
             </h1>
-            
+
             <div className="flex flex-wrap items-center gap-6 mt-8 text-[11px] font-mono text-gray-500 uppercase tracking-widest">
               <span className="flex items-center gap-2">
-                <Clock size={14} className="text-blue-500" /> 
+                <Clock size={14} className="text-blue-500" />
                 {info.created_at ? new Date(info.created_at).toLocaleDateString() : "N/A"}
               </span>
               <span className="flex items-center gap-2">
-                <Globe size={14} className="text-blue-500" /> 
+                <Globe size={14} className="text-blue-500" />
                 Sender: <span className="text-gray-300">{info.sender || "Unknown"}</span>
               </span>
+            </div>
+
+            <div className="mt-8 rounded-2xl overflow-hidden border border-white/10 bg-black/40">
+              <img
+                src={info.image_url || DEFAULT_INFO_IMAGE}
+                alt={info.title}
+                className="w-full max-h-[460px] object-cover"
+              />
             </div>
           </header>
 
           {/* CONTENT ANALYSIS */}
           <div className="space-y-12 relative z-10">
-            
+
             {/* 1. GLOBAL ALPHA (MAIN BODY) */}
             <section>
               <div className="flex items-center gap-3 mb-6">
@@ -176,9 +184,9 @@ export default function InformationDetailPage() {
 
             {/* 2. GRID SECTION (POSSIBILITY & SUGGESTION) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              
+
               {/* POSSIBILITY CARD */}
-              <motion.div 
+              <motion.div
                 whileHover={{ y: -5, backgroundColor: "rgba(255, 255, 255, 0.03)" }}
                 className="bg-white/[0.01] border border-white/5 p-8 rounded-3xl relative group transition-all hover:border-amber-500/30"
               >
@@ -194,7 +202,7 @@ export default function InformationDetailPage() {
               </motion.div>
 
               {/* STRATEGY SUGGESTION CARD */}
-              <motion.div 
+              <motion.div
                 whileHover={{ y: -5, backgroundColor: "rgba(59, 130, 246, 0.05)" }}
                 className="bg-blue-600/[0.02] border border-blue-500/10 p-8 rounded-3xl relative group transition-all hover:border-blue-500/40"
               >
@@ -224,11 +232,11 @@ export default function InformationDetailPage() {
 
         {/* END OF FILE INDICATOR */}
         <div className="mt-12 text-center pb-12">
-            <div className="inline-flex items-center gap-4">
-                <div className="h-[1px] w-12 bg-gray-900" />
-                <span className="text-[10px] font-mono text-gray-800 uppercase tracking-widest">End_of_Transmission</span>
-                <div className="h-[1px] w-12 bg-gray-900" />
-            </div>
+          <div className="inline-flex items-center gap-4">
+            <div className="h-[1px] w-12 bg-gray-900" />
+            <span className="text-[10px] font-mono text-gray-800 uppercase tracking-widest">End_of_Transmission</span>
+            <div className="h-[1px] w-12 bg-gray-900" />
+          </div>
         </div>
       </div>
     </div>

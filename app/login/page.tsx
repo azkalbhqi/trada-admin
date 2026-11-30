@@ -55,16 +55,15 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-[#0a0a0c] text-white flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-[#121214] border border-white/10 rounded-[2.5rem] p-8 shadow-2xl">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="p-2.5 bg-blue-500/10 border border-blue-500/20 rounded-xl">
-            <Cpu className="text-blue-500" size={22} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-black italic tracking-tight">TRADA</h1>
-            <p className="text-[10px] font-mono text-gray-500 uppercase tracking-[0.25em]">
-              Supabase_Auth_Gateway
-            </p>
-          </div>
+        <div className="flex flex-col gap-2 mb-2">
+          <img
+            src="/trada-logo.png"
+            alt="TRADA Market Analyst"
+            className="h-12 sm:h-14 w-auto object-contain object-left"
+          />
+          <p className="text-[10px] font-mono text-gray-500 uppercase tracking-[0.25em]">
+            Supabase_Auth_Gateway
+          </p>
         </div>
 
         <div className="flex gap-2 p-1 bg-white/5 rounded-2xl my-6 border border-white/5">

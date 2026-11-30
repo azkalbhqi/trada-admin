@@ -173,15 +173,24 @@ export default function InformationPage() {
                     >
                       {/* TITLE COLUMN */}
                       <td className="px-6 md:px-8 py-6 md:py-7">
-                        <div className="flex flex-col gap-1.5">
-                          <span className="text-white font-bold text-base md:text-lg tracking-tight group-hover:text-blue-400 transition-colors">
-                            {info.title}
-                          </span>
-                          <div className="flex items-center gap-3 text-[10px] text-gray-600 font-mono">
-                            <span className="text-blue-500/60 font-black">REF::{info.id}</span>
-                            <span className="flex items-center gap-1.5 uppercase">
-                              <Calendar size={12} /> {info.created_at?.substring(0, 10)}
+                        <div className="flex items-center gap-4">
+                          {info.image_url && (
+                            <img
+                              src={info.image_url}
+                              alt={info.title}
+                              className="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0"
+                            />
+                          )}
+                          <div className="flex flex-col gap-1.5">
+                            <span className="text-white font-bold text-base md:text-lg tracking-tight group-hover:text-blue-400 transition-colors">
+                              {info.title}
                             </span>
+                            <div className="flex items-center gap-3 text-[10px] text-gray-600 font-mono">
+                              <span className="text-blue-500/60 font-black">REF::{info.id}</span>
+                              <span className="flex items-center gap-1.5 uppercase">
+                                <Calendar size={12} /> {info.created_at?.substring(0, 10)}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </td>
