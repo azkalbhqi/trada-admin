@@ -371,11 +371,19 @@ export default function UserPortalDashboard() {
       {/* GLOBAL FINANCE NEWS */}
       {news.length > 0 && (
         <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Newspaper size={18} className="text-[#2563EB]" />
-            <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
-              Global Finance News
-            </h2>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Newspaper size={18} className="text-[#2563EB]" />
+              <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
+                Global Finance News
+              </h2>
+            </div>
+            <Link
+              href="/portal/news"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:text-[#3B82F6]"
+            >
+              All news & search <ArrowRight size={14} />
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

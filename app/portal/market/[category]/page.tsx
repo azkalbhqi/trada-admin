@@ -11,6 +11,7 @@ import {
 } from "@/services/market";
 import FearGreedGauge from "@/app/components/FearGreedGauge";
 import MarketCategoryBar from "@/app/components/MarketCategoryBar";
+import Pagination from "@/app/components/Pagination";
 import {
   Activity,
   ArrowLeft,
@@ -94,6 +95,7 @@ export default function MarketCategoryDetailPage() {
 
   const [data, setData] = useState<MarketModuleData | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [cryptoPage, setCryptoPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -140,6 +142,17 @@ export default function MarketCategoryDetailPage() {
         c.slug?.toLowerCase().includes(q)
     );
   }, [data, searchQuery]);
+
+  const CRYPTO_PAGE_SIZE = 15;
+
+  useEffect(() => {
+    setCryptoPage(1);
+  }, [searchQuery, category]);
+
+  const paginatedListings = useMemo(() => {
+    const start = (cryptoPage - 1) * CRYPTO_PAGE_SIZE;
+    return filteredListings.slice(start, start + CRYPTO_PAGE_SIZE);
+  }, [filteredListings, cryptoPage]);
 
   const topCryptoMovers = useMemo(() => {
     const listings = data?.market?.listings || [];
@@ -448,7 +461,7 @@ export default function MarketCategoryDetailPage() {
 
               {/* Mobile Card List */}
               <div className="md:hidden divide-y divide-[#27272A]">
-                {filteredListings.map((coin: CryptoListing, i: number) => {
+                {paginatedListings.map((coin: CryptoListing, i: number) => {
                   const ch24h = Number(coin.percent_change_24h ?? 0);
                   const volCh24h = Number(coin.volume_change_24h ?? 0);
                   const targetKey = encodeURIComponent(coin.slug || coin.symbol || String(coin.id));
@@ -509,7 +522,7 @@ export default function MarketCategoryDetailPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#27272A] text-xs">
-                    {filteredListings.map((coin: CryptoListing, i: number) => {
+                    {paginatedListings.map((coin: CryptoListing, i: number) => {
                       const ch24h = Number(coin.percent_change_24h ?? 0);
                       const volCh24h = Number(coin.volume_change_24h ?? 0);
                       const targetKey = encodeURIComponent(coin.slug || coin.symbol || String(coin.id));
@@ -561,6 +574,14 @@ export default function MarketCategoryDetailPage() {
                     })}
                   </tbody>
                 </table>
+              </div>
+              <div className="px-4 pb-4">
+                <Pagination
+                  currentPage={cryptoPage}
+                  totalItems={filteredListings.length}
+                  pageSize={CRYPTO_PAGE_SIZE}
+                  onPageChange={setCryptoPage}
+                />
               </div>
             </section>
           )}

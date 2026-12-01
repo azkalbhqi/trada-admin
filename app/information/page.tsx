@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   getAllInfos,
@@ -11,6 +11,7 @@ import {
   Information,
 } from "@/services/information";
 import InformationModal from "@/app/components/InformationModal";
+import Pagination from "@/app/components/Pagination";
 import { 
   Plus, 
   Eye, 
@@ -23,11 +24,19 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
 
+const INFO_PAGE_SIZE = 10;
+
 export default function InformationPage() {
   const [infos, setInfos] = useState<Information[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedInfo, setSelectedInfo] = useState<Information | null>(null);
+
+  const paginatedInfos = useMemo(() => {
+    const start = (currentPage - 1) * INFO_PAGE_SIZE;
+    return infos.slice(start, start + INFO_PAGE_SIZE);
+  }, [infos, currentPage]);
 
   const fetchInfos = async () => {
     try {
@@ -163,7 +172,7 @@ export default function InformationPage() {
                     </td>
                   </tr>
                 ) : (
-                  infos.map((info, idx) => (
+                  paginatedInfos.map((info, idx) => (
                     <motion.tr 
                       key={info.id} 
                       initial={{ opacity: 0, y: 10 }} 
@@ -241,6 +250,14 @@ export default function InformationPage() {
                 </AnimatePresence>
               </tbody>
             </table>
+          </div>
+          <div className="px-6 pb-4">
+            <Pagination
+              currentPage={currentPage}
+              totalItems={infos.length}
+              pageSize={INFO_PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
           </div>
         </div>
 

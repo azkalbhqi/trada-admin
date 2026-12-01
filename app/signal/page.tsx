@@ -1,28 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
+  getMySignals,
   getSignals,
   createSignal,
   updateSignal,
   deleteSignal,
   Signal,
 } from "@/services/signal";
+import { AuthUser, getStoredUser } from "@/services/auth";
 import SignalModal from "@/app/components/SignalModal";
-import { Plus, Edit2, Trash2, RefreshCw, BarChart3, Clock } from "lucide-react";
+import Pagination from "@/app/components/Pagination";
+import { Plus, Edit2, Trash2, RefreshCw, BarChart3, Clock, Users } from "lucide-react";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
 
+const PAGE_SIZE = 10;
+
 export default function SignalPage() {
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [signals, setSignals] = useState<Signal[]>([]);
+  const [selectedAdmin, setSelectedAdmin] = useState<string>("all");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedSignal, setSelectedSignal] = useState<Signal | null>(null);
 
-  const fetchSignals = async () => {
+  const fetchSignals = async (currentUser?: AuthUser | null) => {
+    const activeUser = currentUser ?? user ?? getStoredUser();
     try {
       setLoading(true);
-      const data = await getSignals();
+      const data =
+        activeUser?.role === "admin" ? await getMySignals() : await getSignals();
       setSignals(data);
     } catch (err) {
       console.error(err);
@@ -32,8 +42,36 @@ export default function SignalPage() {
   };
 
   useEffect(() => {
-    fetchSignals();
+    const stored = getStoredUser();
+    setUser(stored);
+    fetchSignals(stored);
   }, []);
+
+  const isSuperadmin = user?.role === "superadmin";
+
+  const adminTabs = useMemo(() => {
+    if (!isSuperadmin) return [];
+    const map = new Map<string, number>();
+    for (const s of signals) {
+      const name = s.sender || "System";
+      map.set(name, (map.get(name) || 0) + 1);
+    }
+    return Array.from(map.entries()).map(([name, count]) => ({ name, count }));
+  }, [signals, isSuperadmin]);
+
+  const filteredSignals = useMemo(() => {
+    if (!isSuperadmin || selectedAdmin === "all") return signals;
+    return signals.filter((s) => (s.sender || "System") === selectedAdmin);
+  }, [signals, isSuperadmin, selectedAdmin]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedAdmin, signals.length]);
+
+  const paginatedSignals = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filteredSignals.slice(start, start + PAGE_SIZE);
+  }, [filteredSignals, currentPage]);
 
   // --- HANDLERS ---
 
@@ -98,11 +136,13 @@ export default function SignalPage() {
               <BarChart3 className="text-blue-500" size={24} />
               <h1 className="text-3xl font-black tracking-tight italic">TERMINAL_v2</h1>
             </div>
-            <p className="text-gray-500 text-xs font-mono uppercase tracking-widest">Live Signal Feed</p>
+            <p className="text-gray-500 text-xs font-mono uppercase tracking-widest">
+              {user?.role === "admin" ? `My Signals (${user.username})` : "Live Signal Feed"}
+            </p>
           </div>
 
           <div className="flex gap-3">
-            <button onClick={fetchSignals} className="p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors">
+            <button onClick={() => fetchSignals()} className="p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors">
               <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
             </button>
             <button 
@@ -113,6 +153,38 @@ export default function SignalPage() {
             </button>
           </div>
         </header>
+
+        {/* Per-Admin Filter Bar for Superadmin */}
+        {isSuperadmin && adminTabs.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mb-6">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-gray-500 mr-1">
+              <Users size={13} className="text-blue-500" /> Filter Analyst:
+            </span>
+            <button
+              onClick={() => setSelectedAdmin("all")}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                selectedAdmin === "all"
+                  ? "bg-blue-600 border-blue-500 text-white"
+                  : "bg-[#121214] border-white/10 text-gray-400 hover:text-white"
+              }`}
+            >
+              All ({signals.length})
+            </button>
+            {adminTabs.map((tab) => (
+              <button
+                key={tab.name}
+                onClick={() => setSelectedAdmin(tab.name)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                  selectedAdmin === tab.name
+                    ? "bg-blue-600 border-blue-500 text-white"
+                    : "bg-[#121214] border-white/10 text-gray-400 hover:text-white"
+                }`}
+              >
+                {tab.name} ({tab.count})
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Enhanced Table */}
         <div className="bg-[#121214] border border-white/10 rounded-[2rem] overflow-hidden shadow-2xl">
@@ -128,11 +200,13 @@ export default function SignalPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {signals.map((s) => (
+                {paginatedSignals.map((s) => (
                   <motion.tr key={s.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="group hover:bg-white/[0.02] transition-colors">
                     <td className="px-6 py-4">
                       <div className="flex flex-col gap-1">
-                        <span className="text-[10px] font-mono font-bold text-blue-500/50">ID_{s.id}</span>
+                        <span className="text-[10px] font-mono font-bold text-blue-500/50">
+                          ID_{s.id} {s.sender ? `• ${s.sender}` : ""}
+                        </span>
                         <div className="flex items-center gap-1.5 text-[10px] text-gray-500 font-mono">
                           <Clock size={12} />
                           {s.created_at ? new Date(s.created_at).toLocaleDateString() : '---'}
@@ -193,6 +267,14 @@ export default function SignalPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+          <div className="px-6 pb-4">
+            <Pagination
+              currentPage={currentPage}
+              totalItems={filteredSignals.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
           </div>
         </div>
       </div>

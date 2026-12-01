@@ -1,4 +1,4 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+const BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
 
 if (!BASE_URL) {
   throw new Error("NEXT_PUBLIC_API_URL is not defined");
@@ -99,7 +99,7 @@ export async function apiFetch<T>(
 
     if (!res.ok) {
       const error = await res.json().catch(() => ({}));
-      throw new Error(error.message || "API Error");
+      throw new Error(error.message || `API Error (${res.status} ${res.statusText})`);
     }
 
     const json = (await res.json()) as T;

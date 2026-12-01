@@ -3,11 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { DEFAULT_INFO_IMAGE, getAllInfos, Information } from "@/services/information";
+import Pagination from "@/app/components/Pagination";
 import { Calendar, RefreshCw, Search, User } from "lucide-react";
+
+const PORTAL_INFO_PAGE_SIZE = 9;
 
 export default function PortalInformationPage() {
   const [infos, setInfos] = useState<Information[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   const loadInfos = async () => {
@@ -34,6 +38,15 @@ export default function PortalInformationPage() {
         (i.sender || "System").toLowerCase().includes(q)
     );
   }, [infos, searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
+
+  const paginatedInfos = useMemo(() => {
+    const start = (currentPage - 1) * PORTAL_INFO_PAGE_SIZE;
+    return filteredInfos.slice(start, start + PORTAL_INFO_PAGE_SIZE);
+  }, [filteredInfos, currentPage]);
 
   return (
     <div className="space-y-8">
@@ -88,8 +101,9 @@ export default function PortalInformationPage() {
           No market briefings found.
         </div>
       ) : (
+        <>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredInfos.map((info) => (
+          {paginatedInfos.map((info) => (
             <Link
               key={info.id}
               href={`/portal/information/${info.id}`}
@@ -134,6 +148,13 @@ export default function PortalInformationPage() {
             </Link>
           ))}
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredInfos.length}
+          pageSize={PORTAL_INFO_PAGE_SIZE}
+          onPageChange={setCurrentPage}
+        />
+        </>
       )}
     </div>
   );

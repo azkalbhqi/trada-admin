@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AdminLogEntry, getAdminLogs } from "@/services/admin";
+import Pagination from "@/app/components/Pagination";
 import { RefreshCw, ScrollText } from "lucide-react";
+
+const LOGS_PAGE_SIZE = 15;
 
 const ACTIONS = [
   "",
@@ -19,7 +22,13 @@ const ACTIONS = [
 export default function AdminLogsPage() {
   const [logs, setLogs] = useState<AdminLogEntry[]>([]);
   const [actionFilter, setActionFilter] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+
+  const paginatedLogs = useMemo(() => {
+    const start = (currentPage - 1) * LOGS_PAGE_SIZE;
+    return logs.slice(start, start + LOGS_PAGE_SIZE);
+  }, [logs, currentPage]);
 
   const loadLogs = async (action = actionFilter) => {
     try {
@@ -110,7 +119,7 @@ export default function AdminLogsPage() {
                     </td>
                   </tr>
                 ) : (
-                  logs.map((log) => (
+                  paginatedLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-white/[0.02]">
                       <td className="py-4 px-6 font-mono text-gray-400 whitespace-nowrap">
                         {new Date(log.created_at).toLocaleString()}
@@ -140,6 +149,14 @@ export default function AdminLogsPage() {
                 )}
               </tbody>
             </table>
+          </div>
+          <div className="px-6 pb-4">
+            <Pagination
+              currentPage={currentPage}
+              totalItems={logs.length}
+              pageSize={LOGS_PAGE_SIZE}
+              onPageChange={setCurrentPage}
+            />
           </div>
         </div>
       </div>

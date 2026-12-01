@@ -10,6 +10,7 @@ import {
   Compass,
   LayoutDashboard,
   LogOut,
+  Newspaper,
   TrendingUp,
 } from "lucide-react";
 
@@ -18,6 +19,7 @@ const PORTAL_TABS = [
   { name: "Market", shortName: "Market", href: "/portal/market", icon: BarChart3 },
   { name: "Signal", shortName: "Signal", href: "/portal/signal", icon: TrendingUp },
   { name: "Information", shortName: "Info", href: "/portal/information", icon: BookOpen },
+  { name: "News", shortName: "News", href: "/portal/news", icon: Newspaper },
 ];
 
 export default function PortalNavbar() {
@@ -110,7 +112,7 @@ export default function PortalNavbar() {
         aria-label="Mobile Navigation"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#09090B]/95 backdrop-blur-md border-t border-[#27272A] px-2 py-1.5"
       >
-        <div className="grid grid-cols-4 gap-1">
+        <div className="grid grid-cols-5 gap-1">
           {PORTAL_TABS.map((tab) => {
             const active =
               tab.href === "/portal"

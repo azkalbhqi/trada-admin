@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getSignalBySender, getSignals, Signal } from "@/services/signal";
+import Pagination from "@/app/components/Pagination";
 import {
   RefreshCw,
   Search,
@@ -52,6 +53,7 @@ export default function PortalSignalPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
   const loadAllSignals = async () => {
@@ -141,6 +143,17 @@ export default function PortalSignalPage() {
       return true;
     });
   }, [displayedSignals, statusFilter, typeFilter, searchQuery]);
+
+  const SIGNAL_PAGE_SIZE = 9;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedAdminKey, statusFilter, typeFilter, searchQuery]);
+
+  const paginatedSignals = useMemo(() => {
+    const start = (currentPage - 1) * SIGNAL_PAGE_SIZE;
+    return filteredSignals.slice(start, start + SIGNAL_PAGE_SIZE);
+  }, [filteredSignals, currentPage]);
 
   const activeAdminName =
     selectedAdminKey === "all"
@@ -304,8 +317,9 @@ export default function PortalSignalPage() {
             No signals match your selected analyst or filters.
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredSignals.map((s) => {
+            {paginatedSignals.map((s) => {
               const isLong = s.type?.toLowerCase() === "long";
               const rr = calcRR(s);
               return (
@@ -382,6 +396,13 @@ export default function PortalSignalPage() {
               );
             })}
           </div>
+          <Pagination
+            currentPage={currentPage}
+            totalItems={filteredSignals.length}
+            pageSize={SIGNAL_PAGE_SIZE}
+            onPageChange={setCurrentPage}
+          />
+          </>
         )}
       </section>
     </div>

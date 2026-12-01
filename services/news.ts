@@ -25,10 +25,26 @@ export interface NewsArticle {
   thumbnail?: string;
 }
 
-export const getFinanceNews = async (topic = "finance") => {
-  const res = await apiFetch<{ success: boolean; data: NewsArticle[] }>(
+export const getFinanceNews = async (
+  topicOrOptions:
+    | string
+    | { topic?: string; in_title?: string; offset?: number; refresh?: boolean } = "finance"
+) => {
+  const opts =
+    typeof topicOrOptions === "string"
+      ? { topic: topicOrOptions }
+      : topicOrOptions;
+
+  const res = await apiFetch<{ success: boolean; data: NewsArticle[]; meta?: any }>(
     "/news",
-    { params: { topic } }
+    {
+      params: {
+        topic: opts.topic || "finance",
+        ...(opts.in_title ? { in_title: opts.in_title } : {}),
+        ...(opts.offset !== undefined ? { offset: opts.offset } : {}),
+        ...(opts.refresh ? { refresh: "true" } : {}),
+      },
+    }
   );
   return res.data || [];
 };
