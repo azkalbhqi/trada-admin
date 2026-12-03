@@ -12,6 +12,7 @@ import {
 import FearGreedGauge from "@/app/components/FearGreedGauge";
 import MarketCategoryBar from "@/app/components/MarketCategoryBar";
 import Pagination from "@/app/components/Pagination";
+import { useDebouncedValue } from "@/app/hooks/useDebouncedValue";
 import {
   Activity,
   ArrowLeft,
@@ -95,6 +96,7 @@ export default function MarketCategoryDetailPage() {
 
   const [data, setData] = useState<MarketModuleData | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(searchQuery, 350);
   const [cryptoPage, setCryptoPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -133,21 +135,21 @@ export default function MarketCategoryDetailPage() {
 
   const filteredListings = useMemo(() => {
     const listings = data?.market?.listings || [];
-    if (!searchQuery.trim()) return listings;
-    const q = searchQuery.trim().toLowerCase();
+    if (!debouncedQuery.trim()) return listings;
+    const q = debouncedQuery.trim().toLowerCase();
     return listings.filter(
       (c) =>
         c.name?.toLowerCase().includes(q) ||
         c.symbol?.toLowerCase().includes(q) ||
         c.slug?.toLowerCase().includes(q)
     );
-  }, [data, searchQuery]);
+  }, [data, debouncedQuery]);
 
   const CRYPTO_PAGE_SIZE = 15;
 
   useEffect(() => {
     setCryptoPage(1);
-  }, [searchQuery, category]);
+  }, [debouncedQuery, category]);
 
   const paginatedListings = useMemo(() => {
     const start = (cryptoPage - 1) * CRYPTO_PAGE_SIZE;

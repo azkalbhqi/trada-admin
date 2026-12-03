@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getFinanceNews, NewsArticle } from "@/services/news";
 import Pagination from "@/app/components/Pagination";
+import { useDebouncedValue } from "@/app/hooks/useDebouncedValue";
 import {
   ArrowUpRight,
   Calendar,
@@ -27,6 +28,7 @@ export default function PortalNewsPage() {
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [topic, setTopic] = useState("finance");
   const [searchInput, setSearchInput] = useState("");
+  const debouncedSearch = useDebouncedValue(searchInput, 400);
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -34,7 +36,7 @@ export default function PortalNewsPage() {
 
   const loadNews = async (
     selectedTopic = topic,
-    inTitle = submittedSearch,
+    inTitle = submittedSearch || debouncedSearch,
     refresh = false
   ) => {
     setLoading(true);
@@ -55,12 +57,12 @@ export default function PortalNewsPage() {
   };
 
   useEffect(() => {
-    loadNews(topic, submittedSearch);
-  }, [topic, submittedSearch]);
+    loadNews(topic, submittedSearch || debouncedSearch);
+  }, [topic, submittedSearch, debouncedSearch]);
 
   const filteredArticles = useMemo(() => {
-    if (!searchInput.trim()) return articles;
-    const q = searchInput.trim().toLowerCase();
+    if (!debouncedSearch.trim()) return articles;
+    const q = debouncedSearch.trim().toLowerCase();
     return articles.filter(
       (a) =>
         a.title?.toLowerCase().includes(q) ||
@@ -68,11 +70,11 @@ export default function PortalNewsPage() {
         a.incipit?.toLowerCase().includes(q) ||
         (a.publisher || a.source || "").toLowerCase().includes(q)
     );
-  }, [articles, searchInput]);
+  }, [articles, debouncedSearch]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchInput]);
+  }, [debouncedSearch]);
 
   const paginatedArticles = useMemo(() => {
     const start = (currentPage - 1) * PAGE_SIZE;

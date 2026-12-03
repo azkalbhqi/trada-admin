@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { DEFAULT_INFO_IMAGE, getAllInfos, Information } from "@/services/information";
 import Pagination from "@/app/components/Pagination";
+import { useDebouncedValue } from "@/app/hooks/useDebouncedValue";
 import { Calendar, RefreshCw, Search, User } from "lucide-react";
 
 const PORTAL_INFO_PAGE_SIZE = 9;
@@ -11,6 +12,7 @@ const PORTAL_INFO_PAGE_SIZE = 9;
 export default function PortalInformationPage() {
   const [infos, setInfos] = useState<Information[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(searchQuery, 350);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
@@ -29,19 +31,19 @@ export default function PortalInformationPage() {
   }, []);
 
   const filteredInfos = useMemo(() => {
-    if (!searchQuery.trim()) return infos;
-    const q = searchQuery.trim().toLowerCase();
+    if (!debouncedQuery.trim()) return infos;
+    const q = debouncedQuery.trim().toLowerCase();
     return infos.filter(
       (i) =>
         i.title?.toLowerCase().includes(q) ||
         i.body?.toLowerCase().includes(q) ||
         (i.sender || "System").toLowerCase().includes(q)
     );
-  }, [infos, searchQuery]);
+  }, [infos, debouncedQuery]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery]);
+  }, [debouncedQuery]);
 
   const paginatedInfos = useMemo(() => {
     const start = (currentPage - 1) * PORTAL_INFO_PAGE_SIZE;

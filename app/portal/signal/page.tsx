@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getSignalBySender, getSignals, Signal } from "@/services/signal";
 import Pagination from "@/app/components/Pagination";
+import { useDebouncedValue } from "@/app/hooks/useDebouncedValue";
 import {
   RefreshCw,
   Search,
@@ -53,6 +54,7 @@ export default function PortalSignalPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(searchQuery, 350);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
 
@@ -134,21 +136,21 @@ export default function PortalSignalPage() {
       if (typeFilter !== "all" && s.type?.toLowerCase() !== typeFilter) {
         return false;
       }
-      if (searchQuery.trim()) {
-        const q = searchQuery.trim().toLowerCase();
+      if (debouncedQuery.trim()) {
+        const q = debouncedQuery.trim().toLowerCase();
         const matchSymbol = s.symbol?.toLowerCase().includes(q);
         const matchSender = ((s as any).sender || "System").toLowerCase().includes(q);
         if (!matchSymbol && !matchSender) return false;
       }
       return true;
     });
-  }, [displayedSignals, statusFilter, typeFilter, searchQuery]);
+  }, [displayedSignals, statusFilter, typeFilter, debouncedQuery]);
 
   const SIGNAL_PAGE_SIZE = 9;
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedAdminKey, statusFilter, typeFilter, searchQuery]);
+  }, [selectedAdminKey, statusFilter, typeFilter, debouncedQuery]);
 
   const paginatedSignals = useMemo(() => {
     const start = (currentPage - 1) * SIGNAL_PAGE_SIZE;
