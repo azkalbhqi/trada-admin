@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { login, register } from "@/services/auth";
-import { Cpu, Lock, Mail, User, ArrowRight, RefreshCw } from "lucide-react";
+import { Lock, Mail, User, ArrowRight, RefreshCw } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -40,7 +40,7 @@ export default function LoginPage() {
         } else {
           setNotice(
             res.message ||
-            "Account created. Please check your email to confirm, then sign in."
+              "Account created. Please check your email to confirm, then sign in."
           );
           setMode("login");
         }
@@ -52,29 +52,32 @@ export default function LoginPage() {
     }
   };
 
+  const inputClass =
+    "w-full h-10 pl-10 pr-3 rounded-[8px] bg-[#09090B] border border-[#3F3F46] hover:border-[#52525B] focus:border-[#2563EB] focus:shadow-[0_0_8px_rgba(37,99,235,0.25)] text-[13px] text-[#FAFAFA] placeholder:text-[#71717A] outline-none transition-all";
+
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-[#121214] border border-white/10 rounded-[2.5rem] p-8 shadow-2xl">
-        <div className="flex flex-col gap-2 mb-2">
+    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-[#18181B] border border-[#27272A] shadow-[0_0_24px_rgba(37,99,235,0.12)] rounded-[12px] p-7">
+        <div className="mb-6">
           <img
             src="/trada-logo.png"
-            alt="TRADA Market Analyst"
-            className="h-12 sm:h-14 w-auto object-contain object-left"
+            alt="TRADA"
+            className="h-11 w-auto object-contain object-left"
           />
-
         </div>
 
-        <div className="flex gap-2 p-1 bg-white/5 rounded-2xl my-6 border border-white/5">
+        <div className="flex gap-1 p-1 bg-[#09090B] rounded-[8px] mb-6 border border-[#27272A]">
           <button
             type="button"
             onClick={() => {
               setMode("login");
               setError("");
             }}
-            className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${mode === "login"
-                ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-                : "text-gray-400 hover:text-white"
-              }`}
+            className={`flex-1 py-2 rounded-[6px] text-xs font-semibold transition-all cursor-pointer ${
+              mode === "login"
+                ? "bg-[#2563EB] text-[#FAFAFA] shadow-[0_0_10px_rgba(37,99,235,0.3)]"
+                : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+            }`}
           >
             Sign In
           </button>
@@ -84,22 +87,23 @@ export default function LoginPage() {
               setMode("register");
               setError("");
             }}
-            className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${mode === "register"
-                ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-                : "text-gray-400 hover:text-white"
-              }`}
+            className={`flex-1 py-2 rounded-[6px] text-xs font-semibold transition-all cursor-pointer ${
+              mode === "register"
+                ? "bg-[#2563EB] text-[#FAFAFA] shadow-[0_0_10px_rgba(37,99,235,0.3)]"
+                : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+            }`}
           >
             Register
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+          <div className="mb-4 p-3 rounded-[8px] bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444] text-xs">
             {error}
           </div>
         )}
         {notice && (
-          <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs">
+          <div className="mb-4 p-3 rounded-[8px] bg-[#22C55E]/10 border border-[#22C55E]/30 text-[#22C55E] text-xs">
             {notice}
           </div>
         )}
@@ -107,13 +111,13 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "register" && (
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">
+              <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                 Username
               </label>
               <div className="relative">
                 <User
-                  size={16}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71717A]"
                 />
                 <input
                   type="text"
@@ -121,20 +125,20 @@ export default function LoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="trader_pro"
-                  className="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+                  className={inputClass}
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
               Email
             </label>
             <div className="relative">
               <Mail
-                size={16}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                size={15}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71717A]"
               />
               <input
                 type="email"
@@ -142,19 +146,19 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+                className={inputClass}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">
+            <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
               Password
             </label>
             <div className="relative">
               <Lock
-                size={16}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
+                size={15}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71717A]"
               />
               <input
                 type="password"
@@ -163,7 +167,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+                className={inputClass}
               />
             </div>
           </div>
@@ -171,14 +175,14 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all"
+            className="w-full h-11 mt-2 rounded-[8px] bg-[#2563EB] hover:bg-[#3B82F6] hover:shadow-[0_0_16px_rgba(37,99,235,0.35)] disabled:opacity-40 text-sm font-medium text-[#FAFAFA] flex items-center justify-center gap-2 transition-all cursor-pointer"
           >
             {loading ? (
               <RefreshCw size={16} className="animate-spin" />
             ) : (
               <>
-                {mode === "login" ? "Authenticate" : "Create Account"}
-                <ArrowRight size={16} />
+                {mode === "login" ? "Sign In" : "Create Account"}
+                <ArrowRight size={15} />
               </>
             )}
           </button>

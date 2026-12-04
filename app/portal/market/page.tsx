@@ -10,7 +10,8 @@ import {
   MarketQuote,
 } from "@/services/market";
 import MarketCategoryBar from "@/app/components/MarketCategoryBar";
-import { ArrowRight, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
+import MarketQuoteList from "@/app/components/MarketQuoteList";
+import { ArrowRight, RefreshCw } from "lucide-react";
 
 export default function PortalMarketPage() {
   const router = useRouter();
@@ -100,70 +101,12 @@ export default function PortalMarketPage() {
                 </Link>
               </div>
 
-              {/* Quote Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {(mod.prices || []).map((q: MarketQuote) => {
-                  const pct = Number(q.percent_change ?? 0);
-                  const isPos = pct >= 0;
-                  return (
-                    <div
-                      key={q.ticker}
-                      className="bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] rounded-lg p-4 transition-all"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-numeric text-sm font-bold text-[#FAFAFA]">
-                            {q.ticker}
-                          </span>
-                          <p className="text-xs text-[#A1A1AA] mt-0.5 line-clamp-1">
-                            {q.name || q.yahoo_symbol}
-                          </p>
-                        </div>
-
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-numeric text-xs font-bold border ${
-                            isPos
-                              ? "bg-[#22C55E]/10 text-[#22C55E] border-[#22C55E]/30"
-                              : "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30"
-                          }`}
-                        >
-                          {isPos ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                          {isPos ? "+" : ""}
-                          {pct}%
-                        </span>
-                      </div>
-
-                      <div className="mt-4 flex items-baseline justify-between">
-                        <span className="font-numeric text-xl font-bold text-[#FAFAFA]">
-                          {q.error
-                            ? "Unavailable"
-                            : q.price != null
-                            ? `${q.currency === "IDR" ? "Rp " : "$"}${q.price}`
-                            : "--"}
-                        </span>
-                        {q.change != null && !q.error && (
-                          <span
-                            className={`font-numeric text-xs ${
-                              isPos ? "text-[#22C55E]" : "text-[#EF4444]"
-                            }`}
-                          >
-                            {isPos ? "+" : ""}
-                            {q.change}
-                          </span>
-                        )}
-                      </div>
-
-                      {(q.high != null || q.low != null) && (
-                        <div className="mt-3 pt-3 border-t border-[#27272A] flex items-center justify-between text-[11px] text-[#71717A] font-numeric">
-                          <span>H: {q.high ?? "-"}</span>
-                          <span>L: {q.low ?? "-"}</span>
-                          <span>{q.exchange || q.source || ""}</span>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              {/* Quote List */}
+              <MarketQuoteList
+                quotes={mod.prices || []}
+                isYieldCategory={mod.module === "us-treasury"}
+                onSelect={() => router.push(`/portal/market/${mod.module}`)}
+              />
 
               {/* CMC Crypto Listings Table (when crypto module is active) */}
               {mod.market?.listings && mod.market.listings.length > 0 && (

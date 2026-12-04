@@ -9,8 +9,6 @@ import {
   TrendingDown,
   Target,
   ShieldAlert,
-  Zap,
-  Activity,
   Loader2,
 } from "lucide-react";
 
@@ -33,16 +31,14 @@ export default function SignalModal({ isOpen, onClose, onSubmit, initialData }: 
     sender_id: "",
   });
 
-  // Calculate Risk/Reward Ratio on the fly
   const rrRatio = useMemo(() => {
     const entry = parseFloat(form.entry_price);
     const sl = parseFloat(form.sl_price);
     const tp = parseFloat(form.tp_price);
-
     if (!entry || !sl || !tp) return null;
-
     const risk = Math.abs(entry - sl);
     const reward = Math.abs(tp - entry);
+    if (risk <= 0) return null;
     return (reward / risk).toFixed(2);
   }, [form.entry_price, form.sl_price, form.tp_price]);
 
@@ -73,8 +69,6 @@ export default function SignalModal({ isOpen, onClose, onSubmit, initialData }: 
   const handleSubmit = async () => {
     try {
       setLoading(true);
-      // We pass the form data back. 
-      // If parent needs the ID, it should handle it via the initialData reference it already has.
       await onSubmit(form);
       onClose();
     } catch (err) {
@@ -84,8 +78,9 @@ export default function SignalModal({ isOpen, onClose, onSubmit, initialData }: 
     }
   };
 
-  const inputStyles = "w-full bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-white placeholder:text-gray-600 font-mono text-sm";
-  const labelStyles = "text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] mb-2 block ml-1";
+  const inputStyles =
+    "w-full h-9 px-3 rounded-[8px] bg-[#09090B] border border-[#3F3F46] hover:border-[#52525B] focus:border-[#2563EB] focus:shadow-[0_0_8px_rgba(37,99,235,0.25)] outline-none transition-all text-[#FAFAFA] placeholder:text-[#71717A] font-numeric text-[13px]";
+  const labelStyles = "block text-xs font-medium text-[#A1A1AA] mb-1";
 
   return (
     <AnimatePresence>
@@ -96,78 +91,96 @@ export default function SignalModal({ isOpen, onClose, onSubmit, initialData }: 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/90 backdrop-blur-md"
+            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
           />
 
           <motion.div
-            initial={{ scale: 0.95, opacity: 0, y: 20 }}
+            initial={{ scale: 0.96, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0, y: 20 }}
-            className="relative w-full max-w-lg bg-[#121214] border border-white/10 rounded-[2.5rem] overflow-hidden shadow-2xl"
+            exit={{ scale: 0.96, opacity: 0, y: 12 }}
+            className="relative w-full max-w-lg bg-[#18181B] border border-[#3F3F46] rounded-[12px] overflow-hidden shadow-[0_0_40px_rgba(0,0,0,0.6)]"
           >
-            <div className={`h-1.5 w-full transition-colors duration-500 ${form.type === "long" ? "bg-emerald-500" : "bg-rose-500"}`} />
+            <div
+              className={`h-1 w-full ${
+                form.type === "long" ? "bg-[#22C55E]" : "bg-[#EF4444]"
+              }`}
+            />
 
-            <div className="p-8 md:p-10">
-              {/* HEADER */}
-              <div className="flex justify-between items-start mb-8">
+            <div className="p-6">
+              <div className="flex justify-between items-start mb-5 pb-3 border-b border-[#27272A]">
                 <div>
-                  <h2 className="text-3xl font-black italic tracking-tighter text-white">
-                    {initialData ? "UPDATE_SIGNAL" : "INIT_SIGNAL"}
+                  <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
+                    {initialData ? "Edit Signal" : "New Signal"}
                   </h2>
-                  <p className="text-gray-500 text-xs font-mono mt-1">
-                    {initialData ? `MOD_ID: ${initialData.id}` : "CORE_SYSTEM_READY"}
-                  </p>
+                  {initialData && (
+                    <p className="font-numeric text-xs text-[#71717A] mt-0.5">
+                      Signal #{initialData.id}
+                    </p>
+                  )}
                 </div>
-                <button onClick={onClose} className="p-2 hover:bg-white/5 rounded-full text-gray-500 hover:text-white transition-colors">
-                  <X size={24} />
+                <button
+                  onClick={onClose}
+                  className="p-1.5 hover:bg-[#27272A] rounded-[8px] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
+                >
+                  <X size={18} />
                 </button>
               </div>
 
-              <div className="space-y-6">
-                {/* ASSET + SIDE */}
-                <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className={labelStyles}>Asset</label>
-                    <div className="relative">
-                      <input
-                        className={inputStyles}
-                        placeholder="BTCUSDT"
-                        value={form.symbol}
-                        onChange={(e) => setForm({ ...form, symbol: e.target.value.toUpperCase() })}
-                      />
-                      <Zap size={14} className="absolute right-4 top-4 text-blue-500/30" />
-                    </div>
+                    <label className={labelStyles}>Asset Symbol</label>
+                    <input
+                      className={inputStyles}
+                      placeholder="BTCUSDT"
+                      value={form.symbol}
+                      onChange={(e) =>
+                        setForm({ ...form, symbol: e.target.value.toUpperCase() })
+                      }
+                    />
                   </div>
 
                   <div>
                     <label className={labelStyles}>Side</label>
-                    <div className="flex p-1 bg-white/5 rounded-xl border border-white/10">
+                    <div className="flex p-0.5 bg-[#09090B] rounded-[8px] border border-[#3F3F46] h-9">
                       <button
+                        type="button"
                         onClick={() => setForm({ ...form, type: "long" })}
-                        className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${form.type === "long" ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/20" : "text-gray-500 hover:text-gray-300"}`}
+                        className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] text-xs font-semibold transition-all cursor-pointer ${
+                          form.type === "long"
+                            ? "bg-[#22C55E] text-[#09090B]"
+                            : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+                        }`}
                       >
-                        <TrendingUp size={14} /> Buy
+                        <TrendingUp size={13} /> Long
                       </button>
                       <button
+                        type="button"
                         onClick={() => setForm({ ...form, type: "short" })}
-                        className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${form.type === "short" ? "bg-rose-600 text-white shadow-lg shadow-rose-600/20" : "text-gray-500 hover:text-gray-300"}`}
+                        className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] text-xs font-semibold transition-all cursor-pointer ${
+                          form.type === "short"
+                            ? "bg-[#EF4444] text-[#FAFAFA]"
+                            : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+                        }`}
                       >
-                        <TrendingDown size={14} /> Sell
+                        <TrendingDown size={13} /> Short
                       </button>
                     </div>
                   </div>
                 </div>
 
-                {/* STATUS SELECTOR */}
                 <div>
-                  <label className={labelStyles}>Lifecycle Status</label>
+                  <label className={labelStyles}>Status</label>
                   <div className="grid grid-cols-4 gap-2">
                     {["active", "cancelled", "profit", "loss"].map((s) => (
                       <button
                         key={s}
+                        type="button"
                         onClick={() => setForm({ ...form, status: s as any })}
-                        className={`py-2 text-[10px] font-black uppercase rounded-lg border transition-all ${
-                          form.status === s ? "bg-blue-600 border-blue-500 text-white" : "text-gray-500 border-white/5 hover:border-white/20"
+                        className={`h-8 text-xs font-medium uppercase rounded-[4px] border transition-all cursor-pointer ${
+                          form.status === s
+                            ? "bg-[#2563EB]/15 border-[#2563EB] text-[#3B82F6]"
+                            : "bg-[#27272A] border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA]"
                         }`}
                       >
                         {s}
@@ -176,64 +189,80 @@ export default function SignalModal({ isOpen, onClose, onSubmit, initialData }: 
                   </div>
                 </div>
 
-                {/* PRICES */}
-                <div className="space-y-4">
+                <div>
+                  <label className={labelStyles}>Entry Price</label>
+                  <input
+                    type="number"
+                    className={inputStyles}
+                    placeholder="0.00"
+                    value={form.entry_price}
+                    onChange={(e) =>
+                      setForm({ ...form, entry_price: e.target.value })
+                    }
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className={labelStyles}>Entry Price</label>
+                    <label className={labelStyles}>
+                      <ShieldAlert size={11} className="inline mr-1 text-[#EF4444]" />
+                      Stop Loss
+                    </label>
                     <input
                       type="number"
+                      placeholder="SL"
                       className={inputStyles}
-                      placeholder="0.00"
-                      value={form.entry_price}
-                      onChange={(e) => setForm({ ...form, entry_price: e.target.value })}
+                      value={form.sl_price}
+                      onChange={(e) =>
+                        setForm({ ...form, sl_price: e.target.value })
+                      }
                     />
                   </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className={labelStyles}><ShieldAlert size={10} className="inline mr-1" /> Stop Loss</label>
-                      <input
-                        type="number"
-                        placeholder="SL"
-                        className={`${inputStyles} border-rose-500/10 focus:ring-rose-500/20`}
-                        value={form.sl_price}
-                        onChange={(e) => setForm({ ...form, sl_price: e.target.value })}
-                      />
-                    </div>
-                    <div>
-                      <label className={labelStyles}><Target size={10} className="inline mr-1" /> Take Profit</label>
-                      <input
-                        type="number"
-                        placeholder="TP"
-                        className={`${inputStyles} border-emerald-500/10 focus:ring-emerald-500/20`}
-                        value={form.tp_price}
-                        onChange={(e) => setForm({ ...form, tp_price: e.target.value })}
-                      />
-                    </div>
+                  <div>
+                    <label className={labelStyles}>
+                      <Target size={11} className="inline mr-1 text-[#22C55E]" />
+                      Take Profit
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="TP"
+                      className={inputStyles}
+                      value={form.tp_price}
+                      onChange={(e) =>
+                        setForm({ ...form, tp_price: e.target.value })
+                      }
+                    />
                   </div>
                 </div>
 
-                {/* RR RATIO DISPLAY */}
                 {rrRatio && (
-                   <div className="bg-blue-500/5 border border-blue-500/10 rounded-xl p-3 flex justify-between items-center">
-                      <span className="text-[10px] font-bold text-blue-500 uppercase tracking-widest">Risk/Reward Ratio</span>
-                      <span className="font-mono font-bold text-blue-400">{rrRatio}x</span>
-                   </div>
+                  <div className="bg-[#2563EB]/10 border border-[#2563EB]/30 rounded-[8px] px-3 py-2 flex justify-between items-center">
+                    <span className="text-xs font-medium text-[#3B82F6]">
+                      Risk / Reward Ratio
+                    </span>
+                    <span className="font-numeric text-sm font-bold text-[#FAFAFA]">
+                      1:{rrRatio}
+                    </span>
+                  </div>
                 )}
 
-                {/* ACTION BUTTONS */}
-                <div className="flex items-center gap-4 pt-4">
-                  <button onClick={onClose} className="flex-1 text-xs font-bold uppercase text-gray-500 hover:text-white transition-colors tracking-widest">
-                    Abort
+                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#27272A]">
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="h-9 px-4 rounded-[8px] text-[13px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors cursor-pointer"
+                  >
+                    Cancel
                   </button>
 
                   <button
+                    type="button"
                     onClick={handleSubmit}
                     disabled={loading}
-                    className="flex-[2] bg-blue-600 hover:bg-blue-500 disabled:bg-blue-800 disabled:opacity-50 text-white rounded-2xl py-4 font-black uppercase tracking-[0.2em] text-xs shadow-xl shadow-blue-900/20 flex items-center justify-center gap-2 transition-all active:scale-95"
+                    className="h-9 px-5 rounded-[8px] bg-[#2563EB] hover:bg-[#3B82F6] hover:shadow-[0_0_12px_rgba(37,99,235,0.35)] disabled:opacity-40 text-[13px] font-medium text-[#FAFAFA] flex items-center gap-2 transition-all cursor-pointer"
                   >
-                    {loading ? <Loader2 size={16} className="animate-spin" /> : <Activity size={16} />}
-                    {initialData ? "Apply_Changes" : "Transmit_Signal"}
+                    {loading && <Loader2 size={14} className="animate-spin" />}
+                    {initialData ? "Save Changes" : "Publish Signal"}
                   </button>
                 </div>
               </div>

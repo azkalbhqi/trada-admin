@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AdminLogEntry, getAdminLogs } from "@/services/admin";
 import Pagination from "@/app/components/Pagination";
-import { RefreshCw, ScrollText } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 
 const LOGS_PAGE_SIZE = 15;
 
@@ -43,32 +43,28 @@ export default function AdminLogsPage() {
   };
 
   useEffect(() => {
+    setCurrentPage(1);
     loadLogs(actionFilter);
   }, [actionFilter]);
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA] p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#27272A]">
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">
-                <ScrollText className="text-amber-400" size={22} />
-              </div>
-              <h1 className="text-2xl font-black italic uppercase tracking-tight">
-                Admin Activity Logs
-              </h1>
-            </div>
-            <p className="text-xs font-mono text-gray-500 uppercase tracking-[0.2em]">
-              Superadmin_Audit_Trail // All Admin & Role Mutations
+            <h1 className="font-display text-2xl font-bold tracking-[0.01em] text-[#FAFAFA]">
+              Admin Activity Logs
+            </h1>
+            <p className="text-[13px] text-[#A1A1AA] mt-0.5">
+              Audit trail for all signal, briefing, and role mutations
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <select
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
-              className="bg-[#121214] border border-white/10 rounded-xl px-4 py-2.5 text-xs font-bold text-gray-200 focus:outline-none focus:border-blue-500"
+              className="h-9 px-3 rounded-[8px] bg-[#18181B] border border-[#3F3F46] hover:border-[#52525B] focus:border-[#2563EB] text-xs font-medium text-[#FAFAFA] outline-none transition-all"
             >
               {ACTIONS.map((a) => (
                 <option key={a || "ALL"} value={a}>
@@ -79,69 +75,63 @@ export default function AdminLogsPage() {
 
             <button
               onClick={() => loadLogs(actionFilter)}
-              className="flex items-center gap-2 px-5 py-2.5 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 text-gray-300 text-[10px] font-black uppercase tracking-widest"
+              aria-label="Refresh logs"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-[8px] bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA] transition-all cursor-pointer"
             >
-              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-              Refresh
+              <RefreshCw size={15} className={loading ? "animate-spin text-[#2563EB]" : ""} />
             </button>
           </div>
         </header>
 
-        <div className="bg-[#121214] border border-white/10 rounded-[2rem] overflow-hidden shadow-2xl">
+        <div className="bg-[#18181B] border border-[#27272A] rounded-[12px] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/10 text-[10px] font-black uppercase tracking-widest text-gray-500">
-                  <th className="py-4 px-6">Timestamp</th>
-                  <th className="py-4 px-6">Admin</th>
-                  <th className="py-4 px-6">Action</th>
-                  <th className="py-4 px-6">Target</th>
-                  <th className="py-4 px-6">Details</th>
+                <tr className="border-b border-[#27272A] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
+                  <th className="py-3.5 px-5">Timestamp</th>
+                  <th className="py-3.5 px-5">Admin</th>
+                  <th className="py-3.5 px-5">Action</th>
+                  <th className="py-3.5 px-5">Target</th>
+                  <th className="py-3.5 px-5">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-xs">
+              <tbody className="divide-y divide-[#27272A] text-[13px]">
                 {loading ? (
                   <tr>
-                    <td
-                      colSpan={5}
-                      className="py-12 text-center text-gray-500 font-mono"
-                    >
+                    <td colSpan={5} className="py-12 text-center text-[#71717A]">
                       Loading audit logs...
                     </td>
                   </tr>
                 ) : logs.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={5}
-                      className="py-12 text-center text-gray-500 font-mono"
-                    >
+                    <td colSpan={5} className="py-12 text-center text-[#71717A]">
                       No admin activity logged yet.
                     </td>
                   </tr>
                 ) : (
                   paginatedLogs.map((log) => (
-                    <tr key={log.id} className="hover:bg-white/[0.02]">
-                      <td className="py-4 px-6 font-mono text-gray-400 whitespace-nowrap">
+                    <tr key={log.id} className="hover:bg-[#27272A]/40 transition-colors">
+                      <td className="py-3.5 px-5 font-numeric text-xs text-[#A1A1AA] whitespace-nowrap">
                         {new Date(log.created_at).toLocaleString()}
                       </td>
-                      <td className="py-4 px-6">
-                        <span className="font-bold text-white">
+                      <td className="py-3.5 px-5">
+                        <span className="font-medium text-[#FAFAFA]">
                           {log.admin.username}
                         </span>{" "}
-                        <span className="text-[10px] font-mono text-gray-500">
+                        <span className="text-xs text-[#71717A]">
                           ({log.admin.role})
                         </span>
                       </td>
-                      <td className="py-4 px-6">
-                        <span className="px-2.5 py-1 rounded-md bg-blue-500/10 border border-blue-500/20 text-blue-300 font-mono font-bold">
+                      <td className="py-3.5 px-5">
+                        <span className="px-2 py-0.5 rounded-[4px] bg-[#2563EB]/15 border border-[#2563EB]/30 text-[#3B82F6] font-numeric text-[11px] font-semibold">
                           {log.action}
                         </span>
                       </td>
-                      <td className="py-4 px-6 font-mono text-gray-300">
+                      <td className="py-3.5 px-5 font-numeric text-xs text-[#FAFAFA]">
                         {log.target_type}
                         {log.target_id ? ` #${log.target_id}` : ""}
                       </td>
-                      <td className="py-4 px-6 font-mono text-gray-400 max-w-md truncate">
+                      <td className="py-3.5 px-5 text-xs text-[#A1A1AA] max-w-md truncate">
                         {log.details || "-"}
                       </td>
                     </tr>
@@ -150,7 +140,7 @@ export default function AdminLogsPage() {
               </tbody>
             </table>
           </div>
-          <div className="px-6 pb-4">
+          <div className="px-5 pb-4">
             <Pagination
               currentPage={currentPage}
               totalItems={logs.length}

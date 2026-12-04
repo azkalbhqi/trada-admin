@@ -18,6 +18,11 @@ export const NAV_LINKS: NavLink[] = [
     roles: ["superadmin", "admin"],
   },
   {
+    name: "Markets",
+    path: "/market",
+    roles: ["superadmin", "admin"],
+  },
+  {
     name: "Information",
     path: "/information",
     roles: ["superadmin", "admin"],

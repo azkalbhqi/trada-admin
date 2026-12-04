@@ -47,10 +47,16 @@ const statusChipClass = (status: string) => {
   }
 };
 
+const isLiveStatus = (status?: string) => {
+  const st = status?.toLowerCase();
+  return st === "active" || st === "running";
+};
+
 export default function PortalSignalPage() {
   const [allSignals, setAllSignals] = useState<Signal[]>([]);
   const [displayedSignals, setDisplayedSignals] = useState<Signal[]>([]);
   const [selectedAdminKey, setSelectedAdminKey] = useState<string>("all");
+  const [viewMode, setViewMode] = useState<"live" | "history">("live");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -130,6 +136,10 @@ export default function PortalSignalPage() {
 
   const filteredSignals = useMemo(() => {
     return displayedSignals.filter((s) => {
+      const live = isLiveStatus(s.status);
+      if (viewMode === "live" ? !live : live) {
+        return false;
+      }
       if (statusFilter !== "all" && s.status?.toLowerCase() !== statusFilter) {
         return false;
       }
@@ -144,13 +154,13 @@ export default function PortalSignalPage() {
       }
       return true;
     });
-  }, [displayedSignals, statusFilter, typeFilter, debouncedQuery]);
+  }, [displayedSignals, viewMode, statusFilter, typeFilter, debouncedQuery]);
 
   const SIGNAL_PAGE_SIZE = 9;
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedAdminKey, statusFilter, typeFilter, debouncedQuery]);
+  }, [selectedAdminKey, viewMode, statusFilter, typeFilter, debouncedQuery]);
 
   const paginatedSignals = useMemo(() => {
     const start = (currentPage - 1) * SIGNAL_PAGE_SIZE;
@@ -248,10 +258,45 @@ export default function PortalSignalPage() {
         </div>
       </section>
 
+      {/* Live Signals / Trade History Tabs */}
+      <div className="inline-flex p-1 rounded-lg bg-[#18181B] border border-[#27272A]">
+        <button
+          type="button"
+          onClick={() => {
+            setViewMode("live");
+            setStatusFilter("all");
+          }}
+          className={`px-4 py-2 rounded-md text-xs font-semibold transition-all ${
+            viewMode === "live"
+              ? "bg-[#2563EB]/20 text-[#3B82F6] border border-[#2563EB]/40"
+              : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+          }`}
+        >
+          Live Signals ({displayedSignals.filter((s) => isLiveStatus(s.status)).length})
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setViewMode("history");
+            setStatusFilter("all");
+          }}
+          className={`px-4 py-2 rounded-md text-xs font-semibold transition-all ${
+            viewMode === "history"
+              ? "bg-[#2563EB]/20 text-[#3B82F6] border border-[#2563EB]/40"
+              : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+          }`}
+        >
+          Trade History ({displayedSignals.filter((s) => !isLiveStatus(s.status)).length})
+        </button>
+      </div>
+
       {/* Filter Bar */}
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#18181B] border border-[#27272A] rounded-lg p-3.5 sm:p-4">
         <div className="flex flex-nowrap overflow-x-auto pb-1 sm:pb-0 sm:flex-wrap items-center gap-2">
-          {["all", "active", "running", "profit", "loss", "cancelled"].map((st) => (
+          {(viewMode === "live"
+            ? ["all", "active", "running"]
+            : ["all", "profit", "loss", "cancelled"]
+          ).map((st) => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}

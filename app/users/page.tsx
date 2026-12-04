@@ -141,55 +141,54 @@ export default function UsersManagementPage() {
     }
   };
 
+  const selectClass =
+    "h-8 px-2.5 rounded-[8px] bg-[#09090B] border border-[#3F3F46] hover:border-[#52525B] focus:border-[#2563EB] focus:shadow-[0_0_8px_rgba(37,99,235,0.25)] text-xs font-medium text-[#FAFAFA] outline-none transition-all";
+  const inputClass =
+    "w-full h-9 px-3 rounded-[8px] bg-[#09090B] border border-[#3F3F46] hover:border-[#52525B] focus:border-[#2563EB] focus:shadow-[0_0_8px_rgba(37,99,235,0.25)] text-[13px] text-[#FAFAFA] placeholder:text-[#71717A] outline-none transition-all";
+
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA] p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#27272A]">
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-purple-500/10 rounded-lg border border-purple-500/20">
-                <Users className="text-purple-400" size={22} />
-              </div>
-              <h1 className="text-2xl font-black italic uppercase tracking-tight">
-                Users & Role Control
-              </h1>
-            </div>
-            <p className="text-xs font-mono text-gray-500 uppercase tracking-[0.2em]">
-              Superadmin_Clearance // Separated Role Tables
+            <h1 className="font-display text-2xl font-bold tracking-[0.01em] text-[#FAFAFA]">
+              Users & Roles
+            </h1>
+            <p className="text-[13px] text-[#A1A1AA] mt-0.5">
+              Manage superadmins, analysts, and trader accounts ({users.length} total)
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowCreate(true)}
-              className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-500 rounded-xl text-white text-[10px] font-black uppercase tracking-widest transition-all"
-            >
-              <UserPlus size={14} />
-              Create Account
-            </button>
+          <div className="flex items-center gap-2.5">
             <button
               onClick={loadUsers}
-              className="flex items-center gap-2 px-5 py-2.5 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 text-gray-300 text-[10px] font-black uppercase tracking-widest"
+              aria-label="Refresh users"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-[8px] bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA] transition-all cursor-pointer"
             >
-              <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-              Refresh
+              <RefreshCw size={15} className={loading ? "animate-spin text-[#2563EB]" : ""} />
+            </button>
+            <button
+              onClick={() => setShowCreate(true)}
+              className="h-9 px-4 inline-flex items-center gap-2 rounded-[8px] bg-[#2563EB] hover:bg-[#3B82F6] hover:shadow-[0_0_12px_rgba(37,99,235,0.35)] text-[#FAFAFA] text-[13px] font-medium transition-all cursor-pointer"
+            >
+              <UserPlus size={15} /> Create Account
             </button>
           </div>
         </header>
 
         {error && (
-          <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+          <div className="p-3.5 rounded-[8px] bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444] text-[13px] flex items-center gap-2">
             <ShieldAlert size={16} />
             {error}
           </div>
         )}
 
-        {/* 1. SUPERADMIN TABLE (Direct display) */}
-        <section className="bg-[#121214] border border-purple-500/20 rounded-[2rem] overflow-hidden shadow-2xl">
-          <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        {/* 1. SUPERADMINS */}
+        <section className="bg-[#18181B] border border-[#27272A] rounded-[12px] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#27272A] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <ShieldCheck size={18} className="text-purple-400" />
-              <h2 className="text-xs font-black uppercase tracking-[0.2em] text-purple-300">
+              <ShieldCheck size={16} className="text-[#2563EB]" />
+              <h2 className="text-sm font-semibold text-[#FAFAFA]">
                 Superadmins ({superadmins.length})
               </h2>
             </div>
@@ -197,56 +196,60 @@ export default function UsersManagementPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/10 text-[10px] font-black uppercase tracking-widest text-gray-500">
-                  <th className="py-3.5 px-6">User</th>
-                  <th className="py-3.5 px-6">Role</th>
-                  <th className="py-3.5 px-6">Signals</th>
-                  <th className="py-3.5 px-6">Winrate</th>
-                  <th className="py-3.5 px-6">Mean RR</th>
-                  <th className="py-3.5 px-6">Infos</th>
-                  <th className="py-3.5 px-6 text-right">Actions</th>
+                <tr className="border-b border-[#27272A] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
+                  <th className="py-3 px-5">User</th>
+                  <th className="py-3 px-5">Role</th>
+                  <th className="py-3 px-5">Signals</th>
+                  <th className="py-3 px-5">Win Rate</th>
+                  <th className="py-3 px-5">Mean RR</th>
+                  <th className="py-3 px-5">Briefings</th>
+                  <th className="py-3 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-sm">
+              <tbody className="divide-y divide-[#27272A] text-[13px]">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-gray-500 font-mono text-xs">
+                    <td colSpan={7} className="py-8 text-center text-[#71717A]">
                       Loading...
                     </td>
                   </tr>
                 ) : superadmins.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-gray-500 font-mono text-xs">
+                    <td colSpan={7} className="py-8 text-center text-[#71717A]">
                       No superadmins found.
                     </td>
                   </tr>
                 ) : (
                   superadmins.map((u) => (
-                    <tr key={u.id} className="hover:bg-white/[0.02]">
-                      <td className="py-3.5 px-6">
-                        <p className="font-bold text-white">{u.username}</p>
-                        <p className="text-xs font-mono text-gray-500">{u.email}</p>
+                    <tr key={u.id} className="hover:bg-[#27272A]/40 transition-colors">
+                      <td className="py-3 px-5">
+                        <p className="font-medium text-[#FAFAFA]">{u.username}</p>
+                        <p className="text-xs text-[#71717A]">{u.email}</p>
                       </td>
-                      <td className="py-3.5 px-6">
+                      <td className="py-3 px-5">
                         <select
                           disabled={busyId === u.id}
                           value={u.role}
                           onChange={(e) => handleRoleChange(u.id, e.target.value as Role)}
-                          className="bg-[#1a1a1f] border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold uppercase text-white focus:outline-none focus:border-purple-500"
+                          className={selectClass}
                         >
                           <option value="user">user</option>
                           <option value="admin">admin</option>
                           <option value="superadmin">superadmin</option>
                         </select>
                       </td>
-                      <td className="py-3.5 px-6 font-mono">{u.signalCount}</td>
-                      <td className="py-3.5 px-6 font-mono text-emerald-400">{u.stats.winrate}%</td>
-                      <td className="py-3.5 px-6 font-mono text-blue-400">{u.stats.meanRR}R</td>
-                      <td className="py-3.5 px-6 font-mono">{u.infoCount}</td>
-                      <td className="py-3.5 px-6 text-right space-x-2">
+                      <td className="py-3 px-5 font-numeric">{u.signalCount}</td>
+                      <td className="py-3 px-5 font-numeric text-[#22C55E] font-semibold">
+                        {u.stats.winrate}%
+                      </td>
+                      <td className="py-3 px-5 font-numeric text-[#3B82F6] font-semibold">
+                        1:{u.stats.meanRR}
+                      </td>
+                      <td className="py-3 px-5 font-numeric">{u.infoCount}</td>
+                      <td className="py-3 px-5 text-right space-x-1.5">
                         <button
                           onClick={() => setDetailUser(u)}
-                          className="p-2 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10"
+                          className="p-2 rounded-[8px] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors cursor-pointer"
                           title="View detail"
                         >
                           <Eye size={15} />
@@ -254,7 +257,7 @@ export default function UsersManagementPage() {
                         <button
                           disabled={busyId === u.id}
                           onClick={() => handleDelete(u.id, u.username)}
-                          className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 disabled:opacity-40"
+                          className="p-2 rounded-[8px] text-[#A1A1AA] hover:text-[#EF4444] hover:bg-[#EF4444]/10 disabled:opacity-40 transition-colors cursor-pointer"
                           title="Delete user"
                         >
                           <Trash2 size={15} />
@@ -268,76 +271,76 @@ export default function UsersManagementPage() {
           </div>
         </section>
 
-        {/* 2. ADMIN TABLE (Pagination + Click Detail for stats) */}
-        <section className="bg-[#121214] border border-blue-500/20 rounded-[2rem] overflow-hidden shadow-2xl">
-          <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        {/* 2. ADMINS */}
+        <section className="bg-[#18181B] border border-[#27272A] rounded-[12px] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#27272A] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Shield size={18} className="text-blue-400" />
-              <h2 className="text-xs font-black uppercase tracking-[0.2em] text-blue-300">
+              <Shield size={16} className="text-[#3B82F6]" />
+              <h2 className="text-sm font-semibold text-[#FAFAFA]">
                 Admins ({admins.length})
               </h2>
             </div>
-            <span className="text-[10px] font-mono text-gray-500">
-              Click Detail to view Winrate & Mean RR
+            <span className="text-xs text-[#71717A]">
+              Click Detail for Win Rate & Mean RR
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/10 text-[10px] font-black uppercase tracking-widest text-gray-500">
-                  <th className="py-3.5 px-6">Admin</th>
-                  <th className="py-3.5 px-6">Role</th>
-                  <th className="py-3.5 px-6">Joined</th>
-                  <th className="py-3.5 px-6 text-right">Actions</th>
+                <tr className="border-b border-[#27272A] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
+                  <th className="py-3 px-5">Admin</th>
+                  <th className="py-3 px-5">Role</th>
+                  <th className="py-3 px-5">Joined</th>
+                  <th className="py-3 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-sm">
+              <tbody className="divide-y divide-[#27272A] text-[13px]">
                 {loading ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-gray-500 font-mono text-xs">
+                    <td colSpan={4} className="py-8 text-center text-[#71717A]">
                       Loading...
                     </td>
                   </tr>
                 ) : paginatedAdmins.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-gray-500 font-mono text-xs">
+                    <td colSpan={4} className="py-8 text-center text-[#71717A]">
                       No admins found.
                     </td>
                   </tr>
                 ) : (
                   paginatedAdmins.map((u) => (
-                    <tr key={u.id} className="hover:bg-white/[0.02]">
-                      <td className="py-3.5 px-6">
-                        <p className="font-bold text-white">{u.username}</p>
-                        <p className="text-xs font-mono text-gray-500">{u.email}</p>
+                    <tr key={u.id} className="hover:bg-[#27272A]/40 transition-colors">
+                      <td className="py-3 px-5">
+                        <p className="font-medium text-[#FAFAFA]">{u.username}</p>
+                        <p className="text-xs text-[#71717A]">{u.email}</p>
                       </td>
-                      <td className="py-3.5 px-6">
+                      <td className="py-3 px-5">
                         <select
                           disabled={busyId === u.id}
                           value={u.role}
                           onChange={(e) => handleRoleChange(u.id, e.target.value as Role)}
-                          className="bg-[#1a1a1f] border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold uppercase text-white focus:outline-none focus:border-blue-500"
+                          className={selectClass}
                         >
                           <option value="user">user</option>
                           <option value="admin">admin</option>
                           <option value="superadmin">superadmin</option>
                         </select>
                       </td>
-                      <td className="py-3.5 px-6 font-mono text-xs text-gray-400">
+                      <td className="py-3 px-5 font-numeric text-xs text-[#A1A1AA]">
                         {new Date(u.created_at).toLocaleDateString()}
                       </td>
-                      <td className="py-3.5 px-6 text-right space-x-2">
+                      <td className="py-3 px-5 text-right space-x-1.5">
                         <button
                           onClick={() => setDetailUser(u)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-300 hover:bg-blue-500/20 text-xs font-bold"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-[#2563EB]/10 border border-[#2563EB]/30 text-[#3B82F6] hover:bg-[#2563EB]/20 text-xs font-medium cursor-pointer transition-colors"
                         >
-                          <Eye size={14} />
+                          <Eye size={13} />
                           Detail
                         </button>
                         <button
                           disabled={busyId === u.id}
                           onClick={() => handleDelete(u.id, u.username)}
-                          className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 disabled:opacity-40"
+                          className="p-2 rounded-[8px] text-[#A1A1AA] hover:text-[#EF4444] hover:bg-[#EF4444]/10 disabled:opacity-40 transition-colors cursor-pointer"
                           title="Delete admin"
                         >
                           <Trash2 size={15} />
@@ -356,69 +359,67 @@ export default function UsersManagementPage() {
           />
         </section>
 
-        {/* 3. USER TABLE (Pagination + Click Detail for stats) */}
-        <section className="bg-[#121214] border border-white/10 rounded-[2rem] overflow-hidden shadow-2xl">
-          <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+        {/* 3. TRADERS / USERS */}
+        <section className="bg-[#18181B] border border-[#27272A] rounded-[12px] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#27272A] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Users size={18} className="text-emerald-400" />
-              <h2 className="text-xs font-black uppercase tracking-[0.2em] text-emerald-300">
-                Users / Traders ({regularUsers.length})
+              <Users size={16} className="text-[#22C55E]" />
+              <h2 className="text-sm font-semibold text-[#FAFAFA]">
+                Traders ({regularUsers.length})
               </h2>
             </div>
-            <span className="text-[10px] font-mono text-gray-500">
-              Read-only consumer accounts
-            </span>
+            <span className="text-xs text-[#71717A]">Portal consumers</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/10 text-[10px] font-black uppercase tracking-widest text-gray-500">
-                  <th className="py-3.5 px-6">User</th>
-                  <th className="py-3.5 px-6">Role</th>
-                  <th className="py-3.5 px-6">Joined</th>
-                  <th className="py-3.5 px-6 text-right">Actions</th>
+                <tr className="border-b border-[#27272A] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
+                  <th className="py-3 px-5">User</th>
+                  <th className="py-3 px-5">Role</th>
+                  <th className="py-3 px-5">Joined</th>
+                  <th className="py-3 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-sm">
+              <tbody className="divide-y divide-[#27272A] text-[13px]">
                 {loading ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-gray-500 font-mono text-xs">
+                    <td colSpan={4} className="py-8 text-center text-[#71717A]">
                       Loading...
                     </td>
                   </tr>
                 ) : paginatedUsers.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="py-8 text-center text-gray-500 font-mono text-xs">
+                    <td colSpan={4} className="py-8 text-center text-[#71717A]">
                       No users found.
                     </td>
                   </tr>
                 ) : (
                   paginatedUsers.map((u) => (
-                    <tr key={u.id} className="hover:bg-white/[0.02]">
-                      <td className="py-3.5 px-6">
-                        <p className="font-bold text-white">{u.username}</p>
-                        <p className="text-xs font-mono text-gray-500">{u.email}</p>
+                    <tr key={u.id} className="hover:bg-[#27272A]/40 transition-colors">
+                      <td className="py-3 px-5">
+                        <p className="font-medium text-[#FAFAFA]">{u.username}</p>
+                        <p className="text-xs text-[#71717A]">{u.email}</p>
                       </td>
-                      <td className="py-3.5 px-6">
+                      <td className="py-3 px-5">
                         <select
                           disabled={busyId === u.id}
                           value={u.role}
                           onChange={(e) => handleRoleChange(u.id, e.target.value as Role)}
-                          className="bg-[#1a1a1f] border border-white/10 rounded-lg px-3 py-1.5 text-xs font-bold uppercase text-white focus:outline-none focus:border-emerald-500"
+                          className={selectClass}
                         >
                           <option value="user">user</option>
                           <option value="admin">admin</option>
                           <option value="superadmin">superadmin</option>
                         </select>
                       </td>
-                      <td className="py-3.5 px-6 font-mono text-xs text-gray-400">
+                      <td className="py-3 px-5 font-numeric text-xs text-[#A1A1AA]">
                         {new Date(u.created_at).toLocaleDateString()}
                       </td>
-                      <td className="py-3.5 px-6 text-right">
+                      <td className="py-3 px-5 text-right">
                         <button
                           disabled={busyId === u.id}
                           onClick={() => handleDelete(u.id, u.username)}
-                          className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500/20 disabled:opacity-40"
+                          className="p-2 rounded-[8px] text-[#A1A1AA] hover:text-[#EF4444] hover:bg-[#EF4444]/10 disabled:opacity-40 transition-colors cursor-pointer"
                           title="Delete user"
                         >
                           <Trash2 size={15} />
@@ -441,40 +442,40 @@ export default function UsersManagementPage() {
       {/* DETAIL STATS MODAL */}
       {detailUser && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-[#121214] border border-white/10 rounded-[2rem] p-6 shadow-2xl">
-            <div className="flex items-center justify-between mb-6">
+          <div className="w-full max-w-lg bg-[#18181B] border border-[#3F3F46] rounded-[12px] p-6 shadow-[0_0_40px_rgba(0,0,0,0.6)]">
+            <div className="flex items-center justify-between mb-5 pb-3 border-b border-[#27272A]">
               <div>
-                <h2 className="text-lg font-black uppercase tracking-tight">
+                <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
                   {detailUser.username}
                 </h2>
-                <p className="text-xs font-mono text-gray-400">
+                <p className="text-xs text-[#A1A1AA]">
                   {detailUser.email} • {detailUser.role.toUpperCase()}
                 </p>
               </div>
               <button
                 onClick={() => setDetailUser(null)}
-                className="p-2 rounded-full hover:bg-white/5 text-gray-400"
+                className="p-1.5 rounded-[8px] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A]"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-              <DetailStat label="Winrate" value={`${detailUser.stats.winrate}%`} accent="text-emerald-400" />
-              <DetailStat label="Mean RR" value={`${detailUser.stats.meanRR}R`} accent="text-blue-400" />
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
+              <DetailStat label="Win Rate" value={`${detailUser.stats.winrate}%`} accent="text-[#22C55E]" />
+              <DetailStat label="Mean RR" value={`1:${detailUser.stats.meanRR}`} accent="text-[#3B82F6]" />
               <DetailStat label="Total Signals" value={detailUser.stats.totalSignals} />
               <DetailStat label="Active" value={detailUser.stats.activeSignals} />
               <DetailStat label="Running" value={detailUser.stats.runningSignals} />
               <DetailStat label="Profit / Loss" value={`${detailUser.stats.profitSignals} / ${detailUser.stats.lossSignals}`} />
               <DetailStat label="Cancelled" value={detailUser.stats.cancelledSignals} />
-              <DetailStat label="Infos Posted" value={detailUser.infoCount} />
+              <DetailStat label="Briefings" value={detailUser.infoCount} />
               <DetailStat label="Admin Logs" value={detailUser.logCount} />
             </div>
 
             <div className="flex justify-end">
               <button
                 onClick={() => setDetailUser(null)}
-                className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-black uppercase tracking-widest"
+                className="h-9 px-4 rounded-[8px] bg-[#27272A] hover:bg-[#3F3F46] text-[13px] font-medium text-[#FAFAFA] cursor-pointer"
               >
                 Close
               </button>
@@ -486,21 +487,21 @@ export default function UsersManagementPage() {
       {/* CREATE ACCOUNT MODAL */}
       {showCreate && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#121214] border border-white/10 rounded-[2rem] p-6 shadow-2xl">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-black uppercase tracking-tight">
-                Create New Account
+          <div className="w-full max-w-md bg-[#18181B] border border-[#3F3F46] rounded-[12px] p-6 shadow-[0_0_40px_rgba(0,0,0,0.6)]">
+            <div className="flex items-center justify-between mb-5 pb-3 border-b border-[#27272A]">
+              <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
+                Create Account
               </h2>
               <button
                 onClick={() => setShowCreate(false)}
-                className="p-2 rounded-full hover:bg-white/5 text-gray-400"
+                className="p-1.5 rounded-[8px] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A]"
               >
                 <X size={18} />
               </button>
             </div>
             <form onSubmit={handleCreateUser} className="space-y-4">
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">
+                <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                   Username
                 </label>
                 <input
@@ -508,12 +509,12 @@ export default function UsersManagementPage() {
                   required
                   value={form.username}
                   onChange={(e) => setForm({ ...form, username: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+                  className={inputClass}
                   placeholder="analyst_01"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">
+                <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                   Email
                 </label>
                 <input
@@ -521,12 +522,12 @@ export default function UsersManagementPage() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+                  className={inputClass}
                   placeholder="analyst@trada.local"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">
+                <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                   Password
                 </label>
                 <input
@@ -535,18 +536,18 @@ export default function UsersManagementPage() {
                   minLength={6}
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-white/5 border border-white/10 rounded-xl text-sm focus:outline-none focus:border-blue-500"
+                  className={inputClass}
                   placeholder="Min 6 characters"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1.5">
+                <label className="block text-xs font-medium text-[#A1A1AA] mb-1">
                   Role
                 </label>
                 <select
                   value={form.role}
                   onChange={(e) => setForm({ ...form, role: e.target.value as Role })}
-                  className="w-full px-4 py-2.5 bg-[#1a1a1f] border border-white/10 rounded-xl text-sm font-bold uppercase focus:outline-none focus:border-blue-500"
+                  className={inputClass}
                 >
                   <option value="user">user</option>
                   <option value="admin">admin</option>
@@ -556,7 +557,7 @@ export default function UsersManagementPage() {
               <button
                 type="submit"
                 disabled={creating}
-                className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 font-black text-xs uppercase tracking-widest"
+                className="w-full h-10 rounded-[8px] bg-[#2563EB] hover:bg-[#3B82F6] disabled:opacity-40 text-[13px] font-medium text-[#FAFAFA] transition-all cursor-pointer"
               >
                 {creating ? "Creating..." : "Create Account"}
               </button>
@@ -578,24 +579,24 @@ function PaginationBar({
   onPageChange: (next: number) => void;
 }) {
   return (
-    <div className="px-6 py-3.5 border-t border-white/10 flex items-center justify-between text-xs font-mono text-gray-400">
+    <div className="px-5 py-3 border-t border-[#27272A] flex items-center justify-between text-xs font-numeric text-[#71717A]">
       <span>
-        Page {page} of {totalPages}
+        Page <strong className="text-[#FAFAFA]">{page}</strong> of {totalPages}
       </span>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <button
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="p-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 disabled:opacity-30"
+          className="p-1.5 rounded-[8px] bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] text-[#FAFAFA] disabled:opacity-40 cursor-pointer"
         >
-          <ChevronLeft size={15} />
+          <ChevronLeft size={14} />
         </button>
         <button
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="p-1.5 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 disabled:opacity-30"
+          className="p-1.5 rounded-[8px] bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] text-[#FAFAFA] disabled:opacity-40 cursor-pointer"
         >
-          <ChevronRight size={15} />
+          <ChevronRight size={14} />
         </button>
       </div>
     </div>
@@ -605,18 +606,16 @@ function PaginationBar({
 function DetailStat({
   label,
   value,
-  accent = "text-white",
+  accent = "text-[#FAFAFA]",
 }: {
   label: string;
   value: string | number;
   accent?: string;
 }) {
   return (
-    <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10">
-      <p className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-1">
-        {label}
-      </p>
-      <p className={`text-lg font-black font-mono ${accent}`}>{value}</p>
+    <div className="p-3 rounded-[8px] bg-[#09090B] border border-[#27272A]">
+      <p className="text-[11px] font-medium text-[#71717A] mb-1">{label}</p>
+      <p className={`text-base font-bold font-numeric ${accent}`}>{value}</p>
     </div>
   );
 }

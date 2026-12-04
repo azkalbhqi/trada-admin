@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Information, uploadInfoImage } from "@/services/information";
-import { X, FileText, Send, Info, Terminal, Image as ImageIcon, Link2, Upload, Loader2, Trash2 } from "lucide-react";
+import { X, Send, Image as ImageIcon, Link2, Upload, Loader2, Trash2 } from "lucide-react";
 
 interface Props {
   isOpen: boolean;
@@ -70,100 +70,89 @@ export default function InformationModal({
     }
   };
 
-  const inputStyles = "w-full bg-white/5 border border-white/10 rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500/50 transition-all text-white placeholder:text-gray-600 font-mono text-sm";
-  const labelStyles = "text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] mb-2 block ml-1";
+  const inputStyles =
+    "w-full px-3 py-2 rounded-[8px] bg-[#09090B] border border-[#3F3F46] hover:border-[#52525B] focus:border-[#2563EB] focus:shadow-[0_0_8px_rgba(37,99,235,0.25)] outline-none transition-all text-[#FAFAFA] placeholder:text-[#71717A] text-[13px]";
+  const labelStyles = "block text-xs font-medium text-[#A1A1AA] mb-1";
 
   return (
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Backdrop Blur */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/90 backdrop-blur-md"
+            className="absolute inset-0 bg-black/75 backdrop-blur-sm"
           />
 
-          {/* Modal Container */}
           <motion.div
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
+            initial={{ scale: 0.96, opacity: 0, y: 12 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#121214] border border-white/10 rounded-[2.5rem] shadow-2xl"
+            exit={{ scale: 0.96, opacity: 0, y: 12 }}
+            className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#18181B] border border-[#3F3F46] rounded-[12px] shadow-[0_0_40px_rgba(0,0,0,0.6)]"
           >
-            {/* Top Accent Line */}
-            <div className="h-1.5 w-full bg-blue-600 shadow-[0_0_15px_rgba(37,99,235,0.4)]" />
+            <div className="h-1 w-full bg-[#2563EB]" />
 
-            <div className="p-8 md:p-10">
-              {/* Header */}
-              <div className="flex justify-between items-start mb-10">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-500/10 rounded-lg">
-                    <Terminal size={20} className="text-blue-500" />
-                  </div>
-                  <div>
-                    <h2 className="text-2xl font-black italic tracking-tighter text-white">
-                      {initialData ? "EDIT_BRIEFING" : "NEW_INTEL"}
-                    </h2>
-                    <p className="text-gray-500 text-[10px] font-mono uppercase tracking-widest mt-1">
-                      Data Entry Module // Secure_Link
-                    </p>
-                  </div>
+            <div className="p-6">
+              <div className="flex justify-between items-start mb-5 pb-3 border-b border-[#27272A]">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-[#FAFAFA]">
+                    {initialData ? "Edit Briefing" : "New Briefing"}
+                  </h2>
+                  <p className="text-xs text-[#71717A] mt-0.5">
+                    Publishes directly to TRADA portal and sends a push alert
+                  </p>
                 </div>
                 <button
                   onClick={onClose}
-                  className="p-2 hover:bg-white/5 rounded-xl text-gray-500 hover:text-white transition-colors"
+                  className="p-1.5 hover:bg-[#27272A] rounded-[8px] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </div>
 
-              {/* Form Fields */}
-              <div className="space-y-6">
+              <div className="space-y-4">
                 <div>
-                  <label className={labelStyles}>Intel Heading</label>
-                  <div className="relative">
-                    <input
-                      placeholder="Enter briefing title..."
-                      className={inputStyles}
-                      value={form.title}
-                      onChange={(e) => setForm({ ...form, title: e.target.value })}
-                    />
-                    <FileText size={14} className="absolute right-4 top-4 text-blue-500/30" />
-                  </div>
+                  <label className={labelStyles}>Title</label>
+                  <input
+                    placeholder="Enter briefing title..."
+                    className={`${inputStyles} h-9`}
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  />
                 </div>
 
                 <div>
-                  <label className={labelStyles}>Information Payload</label>
-                  <div className="relative">
-                    <textarea
-                      placeholder="Type Intelligence body here..."
-                      className={`${inputStyles} h-36 resize-none leading-relaxed`}
-                      value={form.body}
-                      onChange={(e) => setForm({ ...form, body: e.target.value })}
-                    />
-                    <div className="absolute bottom-3 right-4">
-                       <span className="text-[9px] font-mono text-gray-600 uppercase tracking-tighter">
-                         Chars: {form.body.length}
-                       </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Image Attachment (URL or Upload) */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] ml-1 flex items-center gap-1.5">
-                      <ImageIcon size={12} className="text-blue-500" /> Visual_Attachment (Optional)
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-xs font-medium text-[#A1A1AA]">
+                      Content
                     </label>
-                    <div className="flex bg-white/5 border border-white/10 rounded-lg p-0.5 text-[10px] font-mono">
+                    <span className="font-numeric text-[11px] text-[#71717A]">
+                      {form.body.length} chars
+                    </span>
+                  </div>
+                  <textarea
+                    placeholder="Write market analysis or briefing..."
+                    className={`${inputStyles} h-36 resize-none leading-relaxed`}
+                    value={form.body}
+                    onChange={(e) => setForm({ ...form, body: e.target.value })}
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium text-[#A1A1AA] flex items-center gap-1.5">
+                      <ImageIcon size={13} className="text-[#2563EB]" /> Cover Image (Optional)
+                    </label>
+                    <div className="flex bg-[#09090B] border border-[#27272A] rounded-[6px] p-0.5 text-[11px]">
                       <button
                         type="button"
                         onClick={() => setImageMode("url")}
-                        className={`px-2.5 py-1 rounded-md flex items-center gap-1 transition-all ${
-                          imageMode === "url" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"
+                        className={`px-2 py-1 rounded-[4px] flex items-center gap-1 transition-all cursor-pointer ${
+                          imageMode === "url"
+                            ? "bg-[#2563EB] text-[#FAFAFA]"
+                            : "text-[#A1A1AA] hover:text-[#FAFAFA]"
                         }`}
                       >
                         <Link2 size={11} /> URL
@@ -171,8 +160,10 @@ export default function InformationModal({
                       <button
                         type="button"
                         onClick={() => setImageMode("upload")}
-                        className={`px-2.5 py-1 rounded-md flex items-center gap-1 transition-all ${
-                          imageMode === "upload" ? "bg-blue-600 text-white" : "text-gray-400 hover:text-white"
+                        className={`px-2 py-1 rounded-[4px] flex items-center gap-1 transition-all cursor-pointer ${
+                          imageMode === "upload"
+                            ? "bg-[#2563EB] text-[#FAFAFA]"
+                            : "text-[#A1A1AA] hover:text-[#FAFAFA]"
                         }`}
                       >
                         <Upload size={11} /> Upload
@@ -183,10 +174,12 @@ export default function InformationModal({
                   {imageMode === "url" ? (
                     <input
                       type="url"
-                      placeholder="https://example.com/chart-or-image.png"
-                      className={inputStyles}
+                      placeholder="https://example.com/chart.png"
+                      className={`${inputStyles} h-9`}
                       value={form.image_url}
-                      onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, image_url: e.target.value })
+                      }
                     />
                   ) : (
                     <div className="flex flex-col gap-2">
@@ -201,68 +194,61 @@ export default function InformationModal({
                         type="button"
                         disabled={uploading}
                         onClick={() => fileInputRef.current?.click()}
-                        className="w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-dashed border-white/20 rounded-xl py-4 text-xs font-mono text-gray-300 transition-all disabled:opacity-50"
+                        className="w-full flex items-center justify-center gap-2 bg-[#09090B] hover:bg-[#27272A]/40 border border-dashed border-[#3F3F46] rounded-[8px] py-3.5 text-xs text-[#A1A1AA] transition-all disabled:opacity-40 cursor-pointer"
                       >
                         {uploading ? (
                           <>
-                            <Loader2 size={16} className="animate-spin text-blue-500" />
-                            Uploading_Image...
+                            <Loader2 size={15} className="animate-spin text-[#2563EB]" />
+                            Uploading...
                           </>
                         ) : (
                           <>
-                            <Upload size={16} className="text-blue-500" />
+                            <Upload size={15} className="text-[#2563EB]" />
                             Choose Image (JPG, PNG, WEBP, GIF — max 5MB)
                           </>
                         )}
                       </button>
                       {uploadError && (
-                        <p className="text-xs font-mono text-red-400">{uploadError}</p>
+                        <p className="text-xs text-[#EF4444]">{uploadError}</p>
                       )}
                     </div>
                   )}
 
                   {form.image_url && (
-                    <div className="mt-3 relative rounded-xl overflow-hidden border border-white/10 bg-black/40">
+                    <div className="mt-2.5 relative rounded-[8px] overflow-hidden border border-[#27272A] bg-[#09090B]">
                       <img
                         src={form.image_url}
                         alt="Information preview"
-                        className="w-full max-h-44 object-cover"
+                        className="w-full max-h-40 object-cover"
                       />
                       <button
                         type="button"
                         onClick={() => setForm({ ...form, image_url: "" })}
                         title="Remove image"
-                        className="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-red-600 text-white rounded-lg border border-white/10 transition-colors"
+                        className="absolute top-2 right-2 p-1.5 bg-black/75 hover:bg-[#EF4444] text-[#FAFAFA] rounded-[6px] border border-[#3F3F46] transition-colors cursor-pointer"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={13} />
                       </button>
                     </div>
                   )}
                 </div>
 
-                {/* Status Note */}
-                <div className="flex items-start gap-3 p-4 bg-white/5 border border-white/5 rounded-2xl">
-                  <Info size={16} className="text-blue-500 mt-0.5" />
-                  <p className="text-[10px] text-gray-500 font-mono leading-tight">
-                    By submitting, you are updating the global repository. Ensure all intelligence is verified for active traders.
-                  </p>
-                </div>
-
-                {/* Footer Buttons */}
-                <div className="flex items-center gap-4 pt-4">
+                <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#27272A]">
                   <button
+                    type="button"
                     onClick={onClose}
-                    className="flex-1 text-xs font-black uppercase text-gray-500 hover:text-white transition-colors tracking-widest"
+                    className="h-9 px-4 rounded-[8px] text-[13px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A] transition-colors cursor-pointer"
                   >
-                    Discard
+                    Cancel
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => onSubmit(form)}
-                    className="flex-[2] flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl py-4 font-black uppercase tracking-[0.2em] text-xs shadow-xl shadow-blue-900/20 transition-all active:scale-95"
+                    className="h-9 px-5 flex items-center gap-2 bg-[#2563EB] hover:bg-[#3B82F6] hover:shadow-[0_0_12px_rgba(37,99,235,0.35)] text-[#FAFAFA] rounded-[8px] text-[13px] font-medium transition-all cursor-pointer"
                   >
-                    <Send size={16} />
-                    {initialData ? "Apply_Updates" : "Broadcast_Intel"}
+                    <Send size={14} />
+                    {initialData ? "Save Changes" : "Publish Briefing"}
                   </button>
                 </div>
               </div>

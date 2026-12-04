@@ -8,19 +8,15 @@ import {
   getMyAdminStats,
 } from "@/services/admin";
 import { AuthUser, getStoredUser } from "@/services/auth";
-import { motion } from "framer-motion";
 import {
-  Activity,
   BarChart3,
   Zap,
   TrendingUp,
-  LayoutDashboard,
   RefreshCw,
   ChevronRight,
-  ShieldCheck,
-  Circle,
   Scale,
   Award,
+  FileText,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -61,295 +57,312 @@ export default function DashboardPage() {
 
   if (loading || !data) {
     return (
-      <div className="min-h-screen bg-[#0a0a0c] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <RefreshCw className="animate-spin text-blue-500" size={40} />
-          <span className="text-[10px] font-mono text-gray-500 uppercase tracking-[0.4em]">Syncing_Mainframe...</span>
+      <div className="min-h-screen bg-[#09090B] text-[#FAFAFA] p-4 md:p-6">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="h-12 w-48 rounded-[8px] bg-[#18181B] animate-pulse" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-28 rounded-[8px] bg-[#18181B] border border-[#27272A] animate-pulse"
+              />
+            ))}
+          </div>
+          <div className="h-72 rounded-[12px] bg-[#18181B] border border-[#27272A] animate-pulse" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white p-4 md:p-8 font-sans selection:bg-blue-500/30">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* Header Section */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.1)]">
-                <LayoutDashboard className="text-blue-500" size={24} />
-              </div>
-              <h1 className="text-3xl font-black tracking-tight italic uppercase">TradaHub</h1>
-            </div>
-            <p className="text-gray-500 text-xs font-mono tracking-[0.2em] uppercase opacity-70">Node: 0x82...f92 // System: Online</p>
-          </motion.div>
+    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA] p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#27272A]">
+          <div>
+            <h1 className="font-display text-2xl font-bold tracking-[0.01em] text-[#FAFAFA]">
+              Admin Dashboard
+            </h1>
+            <p className="text-[13px] text-[#A1A1AA] mt-0.5">
+              Signal performance, active trades, and published briefings
+            </p>
+          </div>
 
-          <button 
+          <button
             onClick={fetchDashboard}
-            className="flex items-center gap-2 px-5 py-2.5 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all text-gray-400 text-[10px] font-black uppercase tracking-widest active:scale-95 group"
+            className="h-9 px-3.5 inline-flex items-center gap-2 rounded-[8px] bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[13px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] transition-all cursor-pointer self-start sm:self-auto"
           >
-            <RefreshCw size={14} className="group-hover:rotate-180 transition-transform duration-500" /> 
-            Refresh_Feed
+            <RefreshCw size={14} className={loading ? "animate-spin text-[#2563EB]" : ""} />
+            Refresh
           </button>
         </header>
 
-        {/* Top Tier Stats (Personal Admin Performance + System Overview) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {/* Top KPI Bento */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             title="My Win Rate"
             value={`${myStats?.winrate ?? data.profitRate}%`}
-            icon={<TrendingUp size={20} />}
-            color="emerald"
-            delay={0.1}
+            icon={<TrendingUp size={18} />}
+            tone="success"
           />
           <StatCard
             title="My Mean RR"
-            value={`${myStats?.meanRR ?? 0}R`}
-            icon={<Scale size={20} />}
-            color="blue"
-            delay={0.2}
+            value={`1:${myStats?.meanRR ?? 0}`}
+            icon={<Scale size={18} />}
+            tone="primary"
           />
           <StatCard
             title="My Signals"
-            value={myStats?.totalSignals ?? data.totalSignals}
-            icon={<BarChart3 size={20} />}
-            color="blue"
-            delay={0.3}
+            value={String(myStats?.totalSignals ?? data.totalSignals)}
+            icon={<BarChart3 size={18} />}
+            tone="primary"
           />
           <StatCard
             title="Active / Running"
             value={`${data.activeSignals} / ${data.runningSignals}`}
-            icon={<Zap size={20} />}
-            color="amber"
-            delay={0.4}
+            icon={<Zap size={18} />}
+            tone="warning"
           />
         </div>
 
-        {/* Superadmin: All Admins Performance Leaderboard */}
+        {/* Superadmin: Analyst Performance Table */}
         {user?.role === "superadmin" && allAdminStats.length > 0 && (
-          <div className="mb-10 bg-[#121214] border border-white/10 rounded-[2rem] p-6 shadow-2xl">
-            <div className="flex items-center gap-2 mb-4">
-              <Award size={18} className="text-purple-400" />
-              <h2 className="text-xs font-black uppercase tracking-[0.2em] text-purple-300">
-                Admin_Performance_Matrix
-              </h2>
+          <section className="bg-[#18181B] border border-[#27272A] rounded-[12px] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#27272A] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Award size={16} className="text-[#2563EB]" />
+                <h2 className="text-sm font-semibold text-[#FAFAFA]">
+                  Analyst Performance
+                </h2>
+              </div>
+              <span className="font-numeric text-xs text-[#71717A]">
+                {allAdminStats.length} analysts
+              </span>
             </div>
+
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-white/10 text-[10px] font-black uppercase tracking-widest text-gray-500">
-                    <th className="py-3 px-4">Admin</th>
-                    <th className="py-3 px-4">Role</th>
-                    <th className="py-3 px-4">Signals</th>
-                    <th className="py-3 px-4">Profit / Loss</th>
-                    <th className="py-3 px-4">Winrate</th>
-                    <th className="py-3 px-4">Mean RR</th>
-                    <th className="py-3 px-4">Infos</th>
+                  <tr className="border-b border-[#27272A] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
+                    <th className="py-3 px-5">Analyst</th>
+                    <th className="py-3 px-5">Role</th>
+                    <th className="py-3 px-5">Signals</th>
+                    <th className="py-3 px-5">Win / Loss</th>
+                    <th className="py-3 px-5">Win Rate</th>
+                    <th className="py-3 px-5">Mean RR</th>
+                    <th className="py-3 px-5">Briefings</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-[#27272A] text-[13px]">
                   {allAdminStats.map((item) => (
-                    <tr key={item.admin.id} className="hover:bg-white/[0.02]">
-                      <td className="py-3 px-4 font-bold text-white">
+                    <tr
+                      key={item.admin.id}
+                      className="hover:bg-[#27272A]/50 transition-colors"
+                    >
+                      <td className="py-3 px-5 font-medium text-[#FAFAFA]">
                         {item.admin.username}
                       </td>
-                      <td className="py-3 px-4 font-mono text-gray-400 uppercase">
-                        {item.admin.role}
+                      <td className="py-3 px-5">
+                        <span className="px-2 py-0.5 rounded-[4px] text-[11px] font-medium uppercase bg-[#27272A] text-[#A1A1AA] border border-[#3F3F46]">
+                          {item.admin.role}
+                        </span>
                       </td>
-                      <td className="py-3 px-4 font-mono">{item.totalSignals}</td>
-                      <td className="py-3 px-4 font-mono">
-                        <span className="text-emerald-400">{item.profitSignals}W</span>
-                        {" / "}
-                        <span className="text-rose-400">{item.lossSignals}L</span>
+                      <td className="py-3 px-5 font-numeric text-[#FAFAFA]">
+                        {item.totalSignals}
                       </td>
-                      <td className="py-3 px-4 font-mono text-emerald-400 font-bold">
+                      <td className="py-3 px-5 font-numeric">
+                        <span className="text-[#22C55E]">{item.profitSignals}W</span>
+                        <span className="text-[#71717A] mx-1">/</span>
+                        <span className="text-[#EF4444]">{item.lossSignals}L</span>
+                      </td>
+                      <td className="py-3 px-5 font-numeric font-bold text-[#22C55E]">
                         {item.winrate}%
                       </td>
-                      <td className="py-3 px-4 font-mono text-blue-400 font-bold">
-                        {item.meanRR}R
+                      <td className="py-3 px-5 font-numeric font-bold text-[#3B82F6]">
+                        1:{item.meanRR}
                       </td>
-                      <td className="py-3 px-4 font-mono">{item.infoCount}</td>
+                      <td className="py-3 px-5 font-numeric text-[#A1A1AA]">
+                        {item.infoCount}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Main Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          
-          {/* Intelligence Feed (Left/Middle) */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center justify-between mb-6 px-2">
+        {/* Main 2-Column Workspace */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Recent Information */}
+          <section className="lg:col-span-2 bg-[#18181B] border border-[#27272A] rounded-[12px] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#27272A] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.8)] animate-pulse" />
-                <h2 className="text-sm font-black uppercase tracking-[0.2em] italic">Intel_Briefings</h2>
+                <FileText size={16} className="text-[#2563EB]" />
+                <h2 className="text-sm font-semibold text-[#FAFAFA]">
+                  Latest Information
+                </h2>
               </div>
-              <span className="text-[10px] font-mono text-gray-600 uppercase tracking-widest italic">Live_Streaming</span>
+              <Link
+                href="/information"
+                className="text-xs font-medium text-[#3B82F6] hover:text-[#60A5FA] transition-colors"
+              >
+                Manage all
+              </Link>
             </div>
 
-
-            <div className="flex flex-col gap-4">
-              {data.newInfos.length === 0 ? (
-                <div className="p-16 border border-dashed border-white/5 rounded-[2.5rem] text-center">
-                   <p className="text-gray-700 font-mono text-[10px] uppercase tracking-[0.3em]">Buffer_Empty // No Intel Logged</p>
-                </div>
-              ) : (
-                data.newInfos.map((info, idx) => (
-                  <Link href={`/information/${info.id}`} key={info.id} >
-                    <motion.div 
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.5 + (idx * 0.1) }}
-                    className="group relative p-6 bg-[#121214] border border-white/10 rounded-[2.2rem] hover:bg-white/[0.02] hover:border-blue-500/30 transition-all cursor-pointer shadow-xl"
+            {data.newInfos.length === 0 ? (
+              <div className="p-12 text-center text-[13px] text-[#71717A]">
+                No briefings published yet.
+              </div>
+            ) : (
+              <div className="divide-y divide-[#27272A]">
+                {data.newInfos.map((info) => (
+                  <Link
+                    href={`/information/${info.id}`}
+                    key={info.id}
+                    className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-[#27272A]/50 transition-colors group"
                   >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[9px] font-mono text-blue-500/60 font-black">REF::{info.sender || "System"}</span>
-                          <h3 className="font-bold text-white tracking-tight">{info.title}</h3>
-                        </div>
-                        <p className="text-xs text-gray-500 leading-relaxed line-clamp-2 italic font-light opacity-80 group-hover:opacity-100 transition-opacity">"{info.body}"</p>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="px-1.5 py-0.5 rounded-[4px] bg-[#2563EB]/15 text-[#3B82F6] text-[10px] font-semibold">
+                          {info.sender || "System"}
+                        </span>
+                        <h3 className="text-sm font-medium text-[#FAFAFA] group-hover:text-[#3B82F6] transition-colors truncate">
+                          {info.title}
+                        </h3>
                       </div>
-                      <ChevronRight size={18} className="text-gray-800 group-hover:text-blue-500 group-hover:translate-x-1 transition-all flex-shrink-0" />
+                      <p className="text-[13px] text-[#A1A1AA] line-clamp-1">
+                        {info.body}
+                      </p>
                     </div>
-                  </motion.div>
-                </Link>
-                ))
-              )}
-            </div>
-          </div>
-
-          {/* REAL DATA Sidebar: Active Trades */}
-          <div className="space-y-6">
-            <div className="p-6 bg-blue-600/5 border border-blue-500/20 rounded-[2.5rem] relative overflow-hidden shadow-2xl backdrop-blur-sm">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="text-blue-500" size={16} />
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400">
-                    Active_Trades
-                  </h3>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Circle size={8} className="fill-blue-500 text-blue-500 animate-pulse" />
-                  <span className="text-[9px] font-mono text-blue-500/40 uppercase">LIVE</span>
-                </div>
+                    <ChevronRight
+                      size={16}
+                      className="text-[#71717A] group-hover:text-[#3B82F6] shrink-0 transition-colors"
+                    />
+                  </Link>
+                ))}
               </div>
+            )}
+          </section>
 
-              {data.activeSignalsList?.length === 0 ? (
-                <div className="py-10 text-center border border-dashed border-white/5 rounded-2xl">
-                  <p className="text-gray-600 text-[10px] font-mono uppercase tracking-widest">
-                    Zero Active Nodes
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {data.activeSignalsList?.map((s) => (
-                    <motion.div
+          {/* Active Trades */}
+          <section className="bg-[#18181B] border border-[#27272A] rounded-[12px] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#27272A] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Zap size={16} className="text-[#F59E0B]" />
+                <h2 className="text-sm font-semibold text-[#FAFAFA]">
+                  Active Signals
+                </h2>
+              </div>
+              <Link
+                href="/signal"
+                className="text-xs font-medium text-[#3B82F6] hover:text-[#60A5FA] transition-colors"
+              >
+                View all
+              </Link>
+            </div>
+
+            {data.activeSignalsList?.length === 0 ? (
+              <div className="p-10 text-center text-[13px] text-[#71717A]">
+                No active signals right now.
+              </div>
+            ) : (
+              <div className="p-3 space-y-2.5">
+                {data.activeSignalsList?.map((s) => {
+                  const isLong = s.type?.toLowerCase() === "long";
+                  return (
+                    <div
                       key={s.id}
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      className="p-4 rounded-[1.5rem] bg-white/5 border border-white/10 hover:border-blue-500/40 transition-all group"
+                      className="p-3.5 rounded-[8px] bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] transition-colors"
                     >
-                      <div className="flex justify-between items-center mb-3">
-                        {/* Symbol with a subtle 'active' glow on hover */}
-                        <div className="flex flex-col">
-                          <span className="font-black text-sm tracking-tighter group-hover:text-blue-400 transition-colors uppercase">
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="font-numeric font-bold text-sm text-[#FAFAFA] truncate">
                             {s.symbol}
                           </span>
-                          {/* Micro-label for system ID or similar meta */}
-                          <span className="text-[7px] text-gray-700 font-mono tracking-widest uppercase -mt-1">
-                            Trace_ID::{s.id}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-3">
-                          {/* Status Indicator: Glowing Dot + Mono Text */}
-                          <div className="flex items-center gap-1.5 px-2 py-1 bg-white/[0.03] border border-white/5 rounded-md">
-                            <div className={`w-1 h-1 rounded-full animate-pulse shadow-[0_0_5px_rgba(255,255,255,0.5)] ${
-                              s.status === 'active' ? 'bg-blue-500 shadow-blue-500/50' : 
-                              s.status === 'running' ? 'bg-yellow-500 shadow-yellow-500/50' : 
-                              'bg-gray-500'
-                            }`} />
-                            <span className="text-[9px] font-mono font-bold text-gray-500 uppercase tracking-tighter">
-                              {s.status}
-                            </span>
-                          </div>
-
-                          {/* Trade Side Badge */}
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[8px] font-black uppercase tracking-widest border transition-all duration-300 ${
-                              s.type?.toLowerCase() === "long"
-                                ? "text-emerald-400 border-emerald-400/20 bg-emerald-400/10 shadow-[0_0_10px_rgba(52,211,153,0.05)]"
-                                : "text-rose-400 border-rose-400/20 bg-rose-400/10 shadow-[0_0_10px_rgba(251,113,133,0.05)]"
+                            className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-semibold uppercase border ${
+                              isLong
+                                ? "bg-[#22C55E]/10 text-[#22C55E] border-[#22C55E]/30"
+                                : "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30"
                             }`}
                           >
-                            {s.type?.toLowerCase() === "long" ? "▲ Buy" : "▼ Sell"}
+                            {isLong ? "Long" : "Short"}
+                          </span>
+                        </div>
+
+                        <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-semibold uppercase bg-[#2563EB]/15 text-[#3B82F6] border border-[#2563EB]/30">
+                          {s.status}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 text-xs font-numeric pt-2 border-t border-[#27272A]">
+                        <div>
+                          <span className="block text-[10px] text-[#71717A]">
+                            Entry
+                          </span>
+                          <span className="text-[#FAFAFA] font-semibold">
+                            {s.entry_price}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] text-[#71717A]">
+                            TP
+                          </span>
+                          <span className="text-[#22C55E] font-semibold">
+                            {s.tp_price}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] text-[#71717A]">
+                            SL
+                          </span>
+                          <span className="text-[#EF4444] font-semibold">
+                            {s.sl_price}
                           </span>
                         </div>
                       </div>
-
-                      <div className="flex justify-between items-center text-[10px] font-mono">
-                        <div className="flex flex-col">
-                          <span className="text-gray-600 uppercase text-[8px]">Entry</span>
-                          <span className="text-gray-300 text-sm font-bold">${s.entry_price}</span>
-                        </div>
-                        <div className="flex flex-col text-right">
-                          <div className="flex justify-between items-center gap-1">
-                            <span className="text-gray-600 uppercase text-[8px]">Take_Profit</span>
-                            <span className="text-green-600 text-sm font-bold">${s.tp_price}</span>
-                          </div>
-                          <div className="flex justify-between items-center gap-1">
-                            <span className="text-gray-600 uppercase text-[8px]">Stop_Loss</span>
-                            <span className="text-rose-400 text-sm font-bold">${s.sl_price}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              )}
-            </div>
-            
-          </div>
-
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
         </div>
       </div>
     </div>
   );
 }
 
-function StatCard({ title, value, icon, color, delay }: any) {
-  const colors = {
-    blue: "text-blue-500 bg-blue-500/10 border-blue-500/20",
-    emerald: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
-    amber: "text-amber-500 bg-amber-500/10 border-amber-500/20",
-  }[color as "blue" | "emerald" | "amber"];
+function StatCard({
+  title,
+  value,
+  icon,
+  tone,
+}: {
+  title: string;
+  value: string;
+  icon: React.ReactNode;
+  tone: "primary" | "success" | "warning";
+}) {
+  const badgeClasses = {
+    primary: "text-[#3B82F6] bg-[#2563EB]/15 border-[#2563EB]/30",
+    success: "text-[#22C55E] bg-[#22C55E]/10 border-[#22C55E]/30",
+    warning: "text-[#F59E0B] bg-[#F59E0B]/10 border-[#F59E0B]/30",
+  }[tone];
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      whileHover={{ y: -5, borderColor: 'rgba(59,130,246,0.3)' }}
-      className="p-7 bg-[#121214] border border-white/10 rounded-[2.5rem] shadow-2xl relative group overflow-hidden transition-all"
-    >
-      <div className={`p-3 w-fit rounded-2xl mb-6 border transition-transform group-hover:scale-110 duration-500 ${colors}`}>
-        {icon}
+    <div className="p-4 bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] hover:shadow-[0_0_16px_rgba(37,99,235,0.12)] rounded-[8px] transition-all">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
+          {title}
+        </span>
+        <div className={`p-2 rounded-[8px] border ${badgeClasses}`}>
+          {icon}
+        </div>
       </div>
-      <p className="text-gray-500 text-[10px] font-black uppercase tracking-[0.2em] mb-1">{title}</p>
-      <h2 className="text-3xl font-black tracking-tighter font-mono italic text-white group-hover:text-blue-400 transition-colors">
-        {value}
-      </h2>
-      
-      {/* HUD Corner Element */}
-      <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-30 transition-opacity">
-         <div className="w-12 h-12 border-t-2 border-r-2 border-white rounded-tr-xl" />
-      </div>
-    </motion.div>
+      <p className="font-numeric text-2xl font-bold text-[#FAFAFA]">{value}</p>
+    </div>
   );
 }

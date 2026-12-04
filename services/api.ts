@@ -1,8 +1,6 @@
-const BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
-
-if (!BASE_URL) {
-  throw new Error("NEXT_PUBLIC_API_URL is not defined");
-}
+const BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "https://trada-backend-lime.vercel.app"
+).replace(/\/+$/, "");
 
 type RequestOptions = RequestInit & {
   params?: Record<string, string | number>;

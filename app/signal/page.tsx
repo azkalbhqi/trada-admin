@@ -12,8 +12,7 @@ import {
 import { AuthUser, getStoredUser } from "@/services/auth";
 import SignalModal from "@/app/components/SignalModal";
 import Pagination from "@/app/components/Pagination";
-import { Plus, Edit2, Trash2, RefreshCw, BarChart3, Clock, Users } from "lucide-react";
-import { motion } from "framer-motion";
+import { Plus, Edit2, Trash2, RefreshCw, Clock, Users } from "lucide-react";
 import Swal from "sweetalert2";
 
 const PAGE_SIZE = 10;
@@ -73,16 +72,28 @@ export default function SignalPage() {
     return filteredSignals.slice(start, start + PAGE_SIZE);
   }, [filteredSignals, currentPage]);
 
-  // --- HANDLERS ---
-
   const handleSubmit = async (data: any) => {
     try {
       if (selectedSignal) {
         await updateSignal(selectedSignal.id, data);
-        Swal.fire({ title: "Updated!", icon: "success", timer: 1000, showConfirmButton: false });
+        Swal.fire({
+          title: "Signal updated",
+          icon: "success",
+          timer: 1000,
+          showConfirmButton: false,
+          background: "#18181B",
+          color: "#FAFAFA",
+        });
       } else {
         await createSignal(data);
-        Swal.fire({ title: "Created!", icon: "success", timer: 1000, showConfirmButton: false });
+        Swal.fire({
+          title: "Signal published",
+          icon: "success",
+          timer: 1000,
+          showConfirmButton: false,
+          background: "#18181B",
+          color: "#FAFAFA",
+        });
       }
 
       setIsOpen(false);
@@ -90,7 +101,13 @@ export default function SignalPage() {
       fetchSignals();
     } catch (err) {
       console.error(err);
-      Swal.fire("Error", "Transaction failed to execute", "error");
+      Swal.fire({
+        title: "Error",
+        text: "Failed to save signal",
+        icon: "error",
+        background: "#18181B",
+        color: "#FAFAFA",
+      });
     }
   };
 
@@ -100,72 +117,100 @@ export default function SignalPage() {
       text: "This action cannot be undone.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ef4444",
+      confirmButtonColor: "#EF4444",
+      cancelButtonColor: "#27272A",
       confirmButtonText: "Delete",
-      background: "#121214",
-      color: "#fff"
+      background: "#18181B",
+      color: "#FAFAFA",
     });
 
     if (!result.isConfirmed) return;
 
     try {
       await deleteSignal(id);
-      await Swal.fire({ title: "Deleted!", icon: "success", timer: 1200, showConfirmButton: false });
+      await Swal.fire({
+        title: "Deleted",
+        icon: "success",
+        timer: 1200,
+        showConfirmButton: false,
+        background: "#18181B",
+        color: "#FAFAFA",
+      });
       fetchSignals();
-    } catch (err) {
-      Swal.fire("Error", "Failed to delete signal", "error");
+    } catch {
+      Swal.fire({
+        title: "Error",
+        text: "Failed to delete signal",
+        icon: "error",
+        background: "#18181B",
+        color: "#FAFAFA",
+      });
     }
   };
 
-  const getStatusStyle = (status: Signal['status']) => {
+  const getStatusStyle = (status: Signal["status"]) => {
     switch (status) {
-      case 'profit': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
-      case 'loss': return 'bg-rose-500/20 text-rose-400 border-rose-500/30';
-      case 'cancelled': return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
-      default: return 'bg-blue-500/20 text-blue-400 border-blue-500/30 animate-pulse';
+      case "profit":
+        return "bg-[#22C55E]/10 text-[#22C55E] border-[#22C55E]/30";
+      case "loss":
+        return "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30";
+      case "cancelled":
+        return "bg-[#71717A]/15 text-[#A1A1AA] border-[#3F3F46]";
+      case "running":
+        return "bg-[#F59E0B]/10 text-[#F59E0B] border-[#F59E0B]/30";
+      default:
+        return "bg-[#2563EB]/15 text-[#3B82F6] border-[#2563EB]/30";
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white p-4 md:p-8 font-sans">
-      <div className="max-w-7xl mx-auto">
+    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA] p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-10">
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#27272A]">
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <BarChart3 className="text-blue-500" size={24} />
-              <h1 className="text-3xl font-black tracking-tight italic">TERMINAL_v2</h1>
-            </div>
-            <p className="text-gray-500 text-xs font-mono uppercase tracking-widest">
-              {user?.role === "admin" ? `My Signals (${user.username})` : "Live Signal Feed"}
+            <h1 className="font-display text-2xl font-bold tracking-[0.01em] text-[#FAFAFA]">
+              Trading Signals
+            </h1>
+            <p className="text-[13px] text-[#A1A1AA] mt-0.5">
+              {user?.role === "admin"
+                ? `Signals published by ${user.username}`
+                : "Manage and monitor all trading signals"}
             </p>
           </div>
 
-          <div className="flex gap-3">
-            <button onClick={() => fetchSignals()} className="p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors">
-              <RefreshCw size={20} className={loading ? "animate-spin" : ""} />
-            </button>
-            <button 
-              onClick={() => { setSelectedSignal(null); setIsOpen(true); }} 
-              className="bg-blue-600 hover:bg-blue-500 px-6 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all shadow-lg shadow-blue-600/20 flex items-center gap-2"
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => fetchSignals()}
+              aria-label="Refresh signals"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-[8px] bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA] transition-all cursor-pointer"
             >
-              <Plus size={18} /> New Signal
+              <RefreshCw size={15} className={loading ? "animate-spin text-[#2563EB]" : ""} />
+            </button>
+            <button
+              onClick={() => {
+                setSelectedSignal(null);
+                setIsOpen(true);
+              }}
+              className="h-9 px-4 inline-flex items-center gap-2 rounded-[8px] bg-[#2563EB] hover:bg-[#3B82F6] hover:shadow-[0_0_12px_rgba(37,99,235,0.35)] text-[#FAFAFA] text-[13px] font-medium transition-all cursor-pointer"
+            >
+              <Plus size={16} /> New Signal
             </button>
           </div>
         </header>
 
-        {/* Per-Admin Filter Bar for Superadmin */}
+        {/* Per-Analyst Filter Chips for Superadmin */}
         {isSuperadmin && adminTabs.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 mb-6">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-gray-500 mr-1">
-              <Users size={13} className="text-blue-500" /> Filter Analyst:
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A] mr-1">
+              <Users size={13} className="text-[#2563EB]" /> Analyst:
             </span>
             <button
               onClick={() => setSelectedAdmin("all")}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+              className={`px-2.5 py-1 rounded-[4px] text-xs font-medium border transition-all cursor-pointer ${
                 selectedAdmin === "all"
-                  ? "bg-blue-600 border-blue-500 text-white"
-                  : "bg-[#121214] border-white/10 text-gray-400 hover:text-white"
+                  ? "bg-[#2563EB]/15 border-[#2563EB] text-[#3B82F6]"
+                  : "bg-[#27272A] border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA]"
               }`}
             >
               All ({signals.length})
@@ -174,10 +219,10 @@ export default function SignalPage() {
               <button
                 key={tab.name}
                 onClick={() => setSelectedAdmin(tab.name)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                className={`px-2.5 py-1 rounded-[4px] text-xs font-medium border transition-all cursor-pointer ${
                   selectedAdmin === tab.name
-                    ? "bg-blue-600 border-blue-500 text-white"
-                    : "bg-[#121214] border-white/10 text-gray-400 hover:text-white"
+                    ? "bg-[#2563EB]/15 border-[#2563EB] text-[#3B82F6]"
+                    : "bg-[#27272A] border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA]"
                 }`}
               >
                 {tab.name} ({tab.count})
@@ -186,89 +231,140 @@ export default function SignalPage() {
           </div>
         )}
 
-        {/* Enhanced Table */}
-        <div className="bg-[#121214] border border-white/10 rounded-[2rem] overflow-hidden shadow-2xl">
+        {/* Signals Table */}
+        <div className="bg-[#18181B] border border-[#27272A] rounded-[12px] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/5 bg-white/[0.02]">
-                  <th className="px-6 py-5 text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Meta / Date</th>
-                  <th className="px-6 py-5 text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Asset & Side</th>
-                  <th className="px-6 py-5 text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Status</th>
-                  <th className="px-6 py-5 text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Config</th>
-                  <th className="px-6 py-5 text-right text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">Actions</th>
+                <tr className="border-b border-[#27272A] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
+                  <th className="px-5 py-3.5">Analyst & Date</th>
+                  <th className="px-5 py-3.5">Asset & Side</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Levels (Entry / SL / TP)</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
-                {paginatedSignals.map((s) => (
-                  <motion.tr key={s.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="group hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[10px] font-mono font-bold text-blue-500/50">
-                          ID_{s.id} {s.sender ? `• ${s.sender}` : ""}
-                        </span>
-                        <div className="flex items-center gap-1.5 text-[10px] text-gray-500 font-mono">
-                          <Clock size={12} />
-                          {s.created_at ? new Date(s.created_at).toLocaleDateString() : '---'}
-                        </div>
-                      </div>
+              <tbody className="divide-y divide-[#27272A] text-[13px]">
+                {loading && signals.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-16 text-center text-[#71717A]">
+                      Loading signals...
                     </td>
-
-                    <td className="px-6 py-4">
-                      <div className="flex flex-col">
-                        <span className="font-black text-lg tracking-tighter text-white">{s.symbol}</span>
-                        <span className={`text-[10px] font-black uppercase tracking-widest ${s.type === 'long' ? 'text-emerald-500' : 'text-rose-500'}`}>
-                          {s.type === 'long' ? '▲ Long' : '▼ Short'}
-                        </span>
-                      </div>
+                  </tr>
+                ) : paginatedSignals.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-16 text-center text-[#71717A]">
+                      No signals found.
                     </td>
-
-                    <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase border ${getStatusStyle(s.status)}`}>
-                        {s.status}
-                      </span>
-                    </td>
-
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-4 font-mono">
-                        <div>
-                          <p className="text-[9px] text-gray-600 font-black uppercase">Ent</p>
-                          <p className="text-sm text-gray-300">${s.entry_price}</p>
+                  </tr>
+                ) : (
+                  paginatedSignals.map((s) => (
+                    <tr
+                      key={s.id}
+                      className="group hover:bg-[#27272A]/40 transition-colors"
+                    >
+                      <td className="px-5 py-3.5">
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-[13px] font-medium text-[#FAFAFA]">
+                            {s.sender || "System"}
+                          </span>
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#71717A] font-numeric">
+                            <Clock size={11} />
+                            <span>#{s.id}</span>
+                            <span>•</span>
+                            <span>
+                              {s.created_at
+                                ? new Date(s.created_at).toLocaleDateString()
+                                : "---"}
+                            </span>
+                          </div>
                         </div>
-                        <div className="h-6 w-[1px] bg-white/5" />
-                        <div>
-                          <p className="text-[9px] text-rose-500/50 font-black uppercase">SL</p>
-                          <p className="text-sm text-rose-400/80">${s.sl_price}</p>
-                        </div>
-                        <div>
-                          <p className="text-[9px] text-emerald-500/50 font-black uppercase">TP</p>
-                          <p className="text-sm text-emerald-400/80">${s.tp_price || '---'}</p>
-                        </div>
-                      </div>
-                    </td>
+                      </td>
 
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-all transform group-hover:translate-x-0 translate-x-2">
-                        <button 
-                          onClick={() => { setSelectedSignal(s); setIsOpen(true); }} 
-                          className="p-2.5 hover:bg-blue-500/10 text-blue-400 rounded-xl transition-all"
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-numeric font-bold text-sm text-[#FAFAFA]">
+                            {s.symbol}
+                          </span>
+                          <span
+                            className={`px-2 py-0.5 rounded-[4px] text-[10px] font-semibold uppercase border ${
+                              s.type === "long"
+                                ? "bg-[#22C55E]/10 text-[#22C55E] border-[#22C55E]/30"
+                                : "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30"
+                            }`}
+                          >
+                            {s.type === "long" ? "Long" : "Short"}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className="px-5 py-3.5">
+                        <span
+                          className={`px-2 py-0.5 rounded-[4px] text-[11px] font-semibold uppercase border ${getStatusStyle(
+                            s.status
+                          )}`}
                         >
-                          <Edit2 size={16} />
-                        </button>
-                        <button 
-                          onClick={() => handleDelete(s.id)} 
-                          className="p-2.5 hover:bg-rose-500/10 text-rose-400 rounded-xl transition-all"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </motion.tr>
-                ))}
+                          {s.status}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-3.5 font-numeric">
+                        <div className="flex items-center gap-5 text-xs">
+                          <div>
+                            <span className="block text-[10px] text-[#71717A]">
+                              ENTRY
+                            </span>
+                            <span className="text-[#FAFAFA] font-semibold">
+                              {s.entry_price}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] text-[#71717A]">
+                              SL
+                            </span>
+                            <span className="text-[#EF4444] font-semibold">
+                              {s.sl_price}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="block text-[10px] text-[#71717A]">
+                              TP
+                            </span>
+                            <span className="text-[#22C55E] font-semibold">
+                              {s.tp_price || "---"}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            onClick={() => {
+                              setSelectedSignal(s);
+                              setIsOpen(true);
+                            }}
+                            title="Edit signal"
+                            className="p-2 rounded-[8px] text-[#A1A1AA] hover:text-[#3B82F6] hover:bg-[#2563EB]/10 transition-colors cursor-pointer"
+                          >
+                            <Edit2 size={15} />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(s.id)}
+                            title="Delete signal"
+                            className="p-2 rounded-[8px] text-[#A1A1AA] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors cursor-pointer"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
-          <div className="px-6 pb-4">
+          <div className="px-5 pb-4">
             <Pagination
               currentPage={currentPage}
               totalItems={filteredSignals.length}
@@ -279,11 +375,14 @@ export default function SignalPage() {
         </div>
       </div>
 
-      <SignalModal 
-        isOpen={isOpen} 
-        onClose={() => { setIsOpen(false); setSelectedSignal(null); }} 
-        onSubmit={handleSubmit} 
-        initialData={selectedSignal} 
+      <SignalModal
+        isOpen={isOpen}
+        onClose={() => {
+          setIsOpen(false);
+          setSelectedSignal(null);
+        }}
+        onSubmit={handleSubmit}
+        initialData={selectedSignal}
       />
     </div>
   );

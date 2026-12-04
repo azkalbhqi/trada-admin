@@ -4,6 +4,7 @@ export interface MarketQuote {
   ticker: string;
   yahoo_symbol?: string;
   name?: string;
+  icon?: string | null;
   price?: number | null;
   previous_close?: number | null;
   change?: number | null;
@@ -114,6 +115,124 @@ export const getCryptoListings = async (
 export const getFearAndGreed = async () => {
   const res = await apiFetch<{ success: boolean; data: any }>(
     "/market/crypto/fear-and-greed"
+  );
+  return res.data;
+};
+
+export interface MarketSymbolItem {
+  id: number;
+  ticker: string;
+  name: string | null;
+  category: string | null;
+  icon: string | null;
+  yahoo_symbol: string | null;
+  fallback_yahoo_symbols: string[];
+  cnbc_symbol: string | null;
+  prefer_cnbc_for_yield: boolean;
+  currency: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface MarketSymbolPayload {
+  ticker: string;
+  name?: string | null;
+  category?: string | null;
+  icon?: string | null;
+  yahoo_symbol?: string | null;
+  fallback_yahoo_symbols?: string[];
+  cnbc_symbol?: string | null;
+  prefer_cnbc_for_yield?: boolean;
+  currency?: string;
+  is_active?: boolean;
+  sort_order?: number;
+}
+
+export const getMarketSymbols = async (): Promise<MarketSymbolItem[]> => {
+  const res = await apiFetch<{ success: boolean; data: MarketSymbolItem[] }>(
+    "/market/symbols",
+    { cache: "no-store" }
+  );
+  return res.data || [];
+};
+
+export const createMarketSymbol = async (
+  payload: MarketSymbolPayload
+): Promise<MarketSymbolItem> => {
+  const res = await apiFetch<{ success: boolean; data: MarketSymbolItem }>(
+    "/market/symbols",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+  return res.data;
+};
+
+export const updateMarketSymbol = async (
+  id: number,
+  payload: Partial<MarketSymbolPayload>
+): Promise<MarketSymbolItem> => {
+  const res = await apiFetch<{ success: boolean; data: MarketSymbolItem }>(
+    `/market/symbols/${id}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }
+  );
+  return res.data;
+};
+
+export const deleteMarketSymbol = async (id: number): Promise<void> => {
+  await apiFetch(`/market/symbols/${id}`, {
+    method: "DELETE",
+  });
+};
+
+export interface MarketSearchResult {
+  ticker: string;
+  yahoo_symbol: string;
+  name: string;
+  exchange?: string | null;
+  quote_type?: string | null;
+  currency?: string | null;
+  icon?: string | null;
+}
+
+export const searchMarket = async (
+  query: string,
+  options?: { category?: string; limit?: number }
+): Promise<MarketSearchResult[]> => {
+  const q = query.trim();
+  if (!q) return [];
+  const res = await apiFetch<{ success: boolean; data: MarketSearchResult[] }>(
+    "/market/search",
+    {
+      params: {
+        q,
+        ...(options?.category ? { category: options.category } : {}),
+        limit: options?.limit ?? 15,
+      },
+    }
+  );
+  return res.data || [];
+};
+
+export const getMarketQuote = async (
+  symbol: string,
+  options?: { ticker?: string; name?: string; icon?: string | null; refresh?: boolean }
+): Promise<MarketQuote> => {
+  const res = await apiFetch<{ success: boolean; data: MarketQuote }>(
+    "/market/quote",
+    {
+      params: {
+        symbol,
+        ...(options?.ticker ? { ticker: options.ticker } : {}),
+        ...(options?.name ? { name: options.name } : {}),
+        ...(options?.icon ? { icon: options.icon } : {}),
+        ...(options?.refresh ? { refresh: "true" } : {}),
+      },
+    }
   );
   return res.data;
 };

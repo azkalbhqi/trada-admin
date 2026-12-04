@@ -6,11 +6,15 @@ import { useParams, useRouter } from "next/navigation";
 import {
   CryptoListing,
   getMarketByModule,
+  getMarketQuote,
   MarketModuleData,
   MarketQuote,
+  MarketSearchResult,
+  searchMarket,
 } from "@/services/market";
 import FearGreedGauge from "@/app/components/FearGreedGauge";
 import MarketCategoryBar from "@/app/components/MarketCategoryBar";
+import MarketQuoteList from "@/app/components/MarketQuoteList";
 import Pagination from "@/app/components/Pagination";
 import { useDebouncedValue } from "@/app/hooks/useDebouncedValue";
 import {
@@ -24,6 +28,7 @@ import {
   Search,
   TrendingDown,
   TrendingUp,
+  X,
 } from "lucide-react";
 
 const CATEGORY_META: Record<
@@ -98,6 +103,10 @@ export default function MarketCategoryDetailPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const debouncedQuery = useDebouncedValue(searchQuery, 350);
   const [cryptoPage, setCryptoPage] = useState(1);
+  const [selectedQuote, setSelectedQuote] = useState<MarketQuote | null>(null);
+  const [remoteResults, setRemoteResults] = useState<MarketSearchResult[]>([]);
+  const [remoteSearching, setRemoteSearching] = useState(false);
+  const [fetchingSymbol, setFetchingSymbol] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -119,7 +128,64 @@ export default function MarketCategoryDetailPage() {
     loadCategory();
   }, [category]);
 
+  useEffect(() => {
+    const q = debouncedQuery.trim();
+    if (!q || category === "crypto") {
+      setRemoteResults([]);
+      setRemoteSearching(false);
+      return;
+    }
+
+    let cancelled = false;
+    setRemoteSearching(true);
+    const categoryFilter =
+      category === "us-stocks" || category === "indo-stocks" ? category : undefined;
+
+    searchMarket(q, { category: categoryFilter, limit: 15 })
+      .then((results) => {
+        if (!cancelled) setRemoteResults(results);
+      })
+      .catch(() => {
+        if (!cancelled) setRemoteResults([]);
+      })
+      .finally(() => {
+        if (!cancelled) setRemoteSearching(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedQuery, category]);
+
+  const handleOpenSearchResult = async (item: MarketSearchResult) => {
+    if (fetchingSymbol) return;
+    setFetchingSymbol(item.yahoo_symbol);
+    try {
+      const quote = await getMarketQuote(item.yahoo_symbol, {
+        ticker: item.ticker,
+        name: item.name,
+        icon: item.icon,
+      });
+      setSelectedQuote(quote);
+    } catch (err: any) {
+      setError(err?.message || `Failed to load quote for ${item.ticker}.`);
+    } finally {
+      setFetchingSymbol(null);
+    }
+  };
+
   const quotes = data?.prices || [];
+
+  const filteredQuotes = useMemo(() => {
+    const q = debouncedQuery.trim().toLowerCase();
+    if (!q) return quotes;
+    return quotes.filter(
+      (item) =>
+        item.ticker?.toLowerCase().includes(q) ||
+        item.name?.toLowerCase().includes(q) ||
+        item.yahoo_symbol?.toLowerCase().includes(q)
+    );
+  }, [quotes, debouncedQuery]);
 
   const treasurySpread = useMemo(() => {
     if (category !== "us-treasury") return null;
@@ -380,59 +446,97 @@ export default function MarketCategoryDetailPage() {
           {/* INSTRUMENTS GRID (Non-crypto categories) */}
           {category !== "crypto" && (
             <section className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {quotes.map((q) => {
-                  const pct = Number(q.percent_change ?? 0);
-                  const isPos = pct >= 0;
-                  return (
-                    <div
-                      key={q.ticker}
-                      className="bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] rounded-xl p-4 transition-all"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="font-numeric text-sm font-bold text-[#FAFAFA]">
-                            {q.ticker}
-                          </span>
-                          <p className="text-xs text-[#A1A1AA] mt-0.5 line-clamp-1">
-                            {q.name || q.yahoo_symbol}
-                          </p>
-                        </div>
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-numeric text-xs font-bold border ${
-                            isPos
-                              ? "bg-[#22C55E]/10 text-[#22C55E] border-[#22C55E]/30"
-                              : "bg-[#EF4444]/10 text-[#EF4444] border-[#EF4444]/30"
-                          }`}
-                        >
-                          {isPos ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-                          {isPos ? "+" : ""}
-                          {pct}%
-                        </span>
-                      </div>
-
-                      <div className="mt-4 flex items-baseline justify-between">
-                        <span className="font-numeric text-2xl font-bold text-[#FAFAFA]">
-                          {q.error
-                            ? "Unavailable"
-                            : q.price != null
-                            ? isYieldCategory
-                              ? `${q.price}%`
-                              : `${q.currency === "IDR" ? "Rp " : "$"}${q.price}`
-                            : "--"}
-                        </span>
-                        {q.volume != null && q.volume > 0 && (
-                          <span className="font-numeric text-[11px] text-[#71717A]">
-                            Vol: {Number(q.volume).toLocaleString(undefined, { notation: "compact" })}
-                          </span>
-                        )}
-                      </div>
-
-                      <IntradayRangeBar quote={q} />
-                    </div>
-                  );
-                })}
+              <div className="relative">
+                <Search
+                  size={15}
+                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#71717A]"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={`Search ${meta?.title || category} or any ticker (e.g. AAPL, BBCA, ^GSPC)...`}
+                  className="w-full bg-[#18181B] border border-[#27272A] focus:border-[#2563EB] rounded-xl pl-10 pr-9 py-2.5 text-sm text-[#FAFAFA] placeholder:text-[#71717A] outline-none transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#FAFAFA]"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
               </div>
+
+              <MarketQuoteList
+                quotes={filteredQuotes}
+                isYieldCategory={isYieldCategory}
+                onSelect={(q) => setSelectedQuote(q)}
+              />
+
+              {debouncedQuery.trim() && (
+                <div className="bg-[#18181B] border border-[#27272A] rounded-xl p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#71717A]">
+                      On-Demand Search (Yahoo Finance)
+                    </span>
+                    {remoteSearching && (
+                      <span className="text-xs text-[#A1A1AA]">Searching...</span>
+                    )}
+                  </div>
+
+                  {!remoteSearching && remoteResults.length === 0 ? (
+                    <p className="text-xs text-[#71717A]">
+                      No extra symbols found for &ldquo;{debouncedQuery.trim()}&rdquo;.
+                    </p>
+                  ) : (
+                    <div className="divide-y divide-[#27272A]">
+                      {remoteResults.map((item) => (
+                        <button
+                          key={item.yahoo_symbol}
+                          type="button"
+                          onClick={() => handleOpenSearchResult(item)}
+                          disabled={fetchingSymbol === item.yahoo_symbol}
+                          className="w-full py-2.5 px-2 flex items-center justify-between gap-3 text-left hover:bg-[#27272A]/40 rounded-lg transition-colors disabled:opacity-50"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {item.icon ? (
+                              <img
+                                src={item.icon}
+                                alt={item.ticker}
+                                className="w-6 h-6 rounded-full object-cover shrink-0"
+                              />
+                            ) : (
+                              <div className="w-6 h-6 rounded-full bg-[#2563EB]/15 border border-[#2563EB]/30 flex items-center justify-center text-[10px] font-bold text-[#3B82F6] shrink-0">
+                                {item.ticker.slice(0, 2)}
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="font-display text-sm font-bold text-[#FAFAFA]">
+                                  {item.ticker}
+                                </span>
+                                {item.exchange && (
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#27272A] text-[#A1A1AA]">
+                                    {item.exchange}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-[#A1A1AA] truncate">
+                                {item.name}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="text-xs font-medium text-[#3B82F6] shrink-0">
+                            {fetchingSymbol === item.yahoo_symbol ? "Loading..." : "View Quote"}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
           )}
 
@@ -588,6 +692,100 @@ export default function MarketCategoryDetailPage() {
             </section>
           )}
         </>
+      )}
+
+      {selectedQuote && (
+        <div
+          onClick={() => setSelectedQuote(null)}
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-[#18181B] border border-[#3F3F46] rounded-[12px] p-6 shadow-[0_0_40px_rgba(0,0,0,0.6)] space-y-5"
+          >
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#27272A]">
+              <div className="flex items-center gap-3 min-w-0">
+                {selectedQuote.icon && (
+                  <img
+                    src={selectedQuote.icon}
+                    alt={selectedQuote.ticker}
+                    className="w-9 h-9 rounded-full object-cover shrink-0"
+                  />
+                )}
+                <div className="min-w-0">
+                  <h3 className="font-display text-lg font-bold text-[#FAFAFA]">
+                    {selectedQuote.ticker}
+                  </h3>
+                  <p className="text-xs text-[#A1A1AA] truncate">
+                    {selectedQuote.name || selectedQuote.yahoo_symbol}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedQuote(null)}
+                className="p-1.5 rounded-[8px] text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#27272A]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div>
+              <p className="font-numeric text-2xl font-bold text-[#FAFAFA]">
+                {selectedQuote.price != null
+                  ? isYieldCategory
+                    ? `${selectedQuote.price}%`
+                    : `${selectedQuote.currency === "IDR" ? "Rp " : "$"}${selectedQuote.price}`
+                  : "--"}
+              </p>
+              {selectedQuote.percent_change != null && (
+                <p
+                  className={`font-numeric text-xs font-bold mt-1 ${
+                    Number(selectedQuote.percent_change) >= 0
+                      ? "text-[#22C55E]"
+                      : "text-[#EF4444]"
+                  }`}
+                >
+                  {Number(selectedQuote.percent_change) >= 0 ? "+" : ""}
+                  {selectedQuote.change ?? 0} (
+                  {Number(selectedQuote.percent_change) >= 0 ? "+" : ""}
+                  {selectedQuote.percent_change}%)
+                </p>
+              )}
+              <IntradayRangeBar quote={selectedQuote} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs font-numeric">
+              <div className="p-3 rounded-[8px] bg-[#09090B] border border-[#27272A]">
+                <span className="block text-[10px] text-[#71717A] mb-0.5">OPEN</span>
+                <span className="text-[#FAFAFA] font-semibold">{selectedQuote.open ?? "--"}</span>
+              </div>
+              <div className="p-3 rounded-[8px] bg-[#09090B] border border-[#27272A]">
+                <span className="block text-[10px] text-[#71717A] mb-0.5">PREV CLOSE</span>
+                <span className="text-[#FAFAFA] font-semibold">{selectedQuote.previous_close ?? "--"}</span>
+              </div>
+              <div className="p-3 rounded-[8px] bg-[#09090B] border border-[#27272A]">
+                <span className="block text-[10px] text-[#71717A] mb-0.5">DAY HIGH</span>
+                <span className="text-[#22C55E] font-semibold">{selectedQuote.high ?? "--"}</span>
+              </div>
+              <div className="p-3 rounded-[8px] bg-[#09090B] border border-[#27272A]">
+                <span className="block text-[10px] text-[#71717A] mb-0.5">DAY LOW</span>
+                <span className="text-[#EF4444] font-semibold">{selectedQuote.low ?? "--"}</span>
+              </div>
+              <div className="p-3 rounded-[8px] bg-[#09090B] border border-[#27272A]">
+                <span className="block text-[10px] text-[#71717A] mb-0.5">VOLUME</span>
+                <span className="text-[#FAFAFA] font-semibold">
+                  {selectedQuote.volume != null
+                    ? Number(selectedQuote.volume).toLocaleString(undefined, { notation: "compact" })
+                    : "--"}
+                </span>
+              </div>
+              <div className="p-3 rounded-[8px] bg-[#09090B] border border-[#27272A]">
+                <span className="block text-[10px] text-[#71717A] mb-0.5">YAHOO SYMBOL</span>
+                <span className="text-[#3B82F6] font-semibold">{selectedQuote.yahoo_symbol ?? "--"}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

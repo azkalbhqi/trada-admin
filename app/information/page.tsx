@@ -12,16 +12,14 @@ import {
 } from "@/services/information";
 import InformationModal from "@/app/components/InformationModal";
 import Pagination from "@/app/components/Pagination";
-import { 
-  Plus, 
-  Eye, 
-  RefreshCw, 
-  Database, 
-  Calendar, 
-  Trash2, 
-  ExternalLink 
+import {
+  Plus,
+  Edit2,
+  RefreshCw,
+  Calendar,
+  Trash2,
+  ExternalLink,
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
 
 const INFO_PAGE_SIZE = 10;
@@ -54,8 +52,6 @@ export default function InformationPage() {
     fetchInfos();
   }, []);
 
-  // --- HANDLERS ---
-
   const handleCreate = () => {
     setSelectedInfo(null);
     setIsOpen(true);
@@ -66,8 +62,13 @@ export default function InformationPage() {
       const data = await getInfoDetail(id);
       setSelectedInfo(data);
       setIsOpen(true);
-    } catch (err) {
-      Swal.fire({ icon: "error", title: "Access Denied", background: '#121214', color: '#fff' });
+    } catch {
+      Swal.fire({
+        icon: "error",
+        title: "Access Denied",
+        background: "#18181B",
+        color: "#FAFAFA",
+      });
     }
   };
 
@@ -75,183 +76,202 @@ export default function InformationPage() {
     try {
       if (selectedInfo) {
         await updateInfo(selectedInfo.id, data);
-        Swal.fire({ title: "Intel Updated", icon: "success", timer: 1000, showConfirmButton: false, background: '#121214', color: '#fff' });
+        Swal.fire({
+          title: "Information updated",
+          icon: "success",
+          timer: 1000,
+          showConfirmButton: false,
+          background: "#18181B",
+          color: "#FAFAFA",
+        });
       } else {
         await createInfo(data);
-        Swal.fire({ title: "Intel Broadcasted", icon: "success", timer: 1000, showConfirmButton: false, background: '#121214', color: '#fff' });
+        Swal.fire({
+          title: "Information published",
+          icon: "success",
+          timer: 1000,
+          showConfirmButton: false,
+          background: "#18181B",
+          color: "#FAFAFA",
+        });
       }
       setIsOpen(false);
       setSelectedInfo(null);
       fetchInfos();
-    } catch (err) {
-      Swal.fire({ icon: "error", title: "Transmission Failed", background: '#121214', color: '#fff' });
+    } catch {
+      Swal.fire({
+        icon: "error",
+        title: "Failed to save",
+        background: "#18181B",
+        color: "#FAFAFA",
+      });
     }
   };
 
   const handleDelete = async (id: number) => {
     const result = await Swal.fire({
-      title: "Wipe Intel?",
-      text: "This record will be purged from the archive.",
+      title: "Delete Briefing?",
+      text: "This briefing will be permanently removed.",
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#ef4444",
-      cancelButtonColor: "#3f3f46",
-      confirmButtonText: "Purge",
-      background: "#121214",
-      color: "#fff",
-      customClass: {
-        popup: 'rounded-[2rem] border border-white/10'
-      }
+      confirmButtonColor: "#EF4444",
+      cancelButtonColor: "#27272A",
+      confirmButtonText: "Delete",
+      background: "#18181B",
+      color: "#FAFAFA",
     });
 
     if (!result.isConfirmed) return;
 
     try {
       await deleteInfo(id);
-      await Swal.fire({ title: "Purged", icon: "success", timer: 1000, showConfirmButton: false, background: '#121214', color: '#fff' });
+      await Swal.fire({
+        title: "Deleted",
+        icon: "success",
+        timer: 1000,
+        showConfirmButton: false,
+        background: "#18181B",
+        color: "#FAFAFA",
+      });
       fetchInfos();
-    } catch (err) {
-      Swal.fire({ icon: "error", title: "Purge Failed", background: '#121214', color: '#fff' });
+    } catch {
+      Swal.fire({
+        icon: "error",
+        title: "Delete Failed",
+        background: "#18181B",
+        color: "#FAFAFA",
+      });
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0c] text-white p-4 md:p-8 font-sans selection:bg-blue-500/30">
-      <div className="max-w-7xl mx-auto">
-        {/* Header Section */}
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-          <motion.div initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }}>
-            <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-blue-500/10 rounded-lg border border-blue-500/20 shadow-[0_0_15px_rgba(59,130,246,0.1)]">
-                <Database className="text-blue-500" size={24} />
-              </div>
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight italic uppercase text-white">Intel_Archive</h1>
-            </div>
-            <p className="text-gray-500 text-[10px] font-mono tracking-[0.2em] uppercase opacity-70 ml-1">KNOWLEDGE_IS_POWER</p>
-          </motion.div>
+    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA] p-4 md:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Header */}
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#27272A]">
+          <div>
+            <h1 className="font-display text-2xl font-bold tracking-[0.01em] text-[#FAFAFA]">
+              Market Information
+            </h1>
+            <p className="text-[13px] text-[#A1A1AA] mt-0.5">
+              Publish and manage analyst briefings ({infos.length} total)
+            </p>
+          </div>
 
-          <div className="flex items-center gap-3">
-            <button 
+          <div className="flex items-center gap-2.5">
+            <button
               onClick={fetchInfos}
-              className="p-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-all text-gray-400 active:scale-90"
+              aria-label="Refresh briefings"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-[8px] bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-[#A1A1AA] hover:text-[#FAFAFA] transition-all cursor-pointer"
             >
-              <RefreshCw size={18} className={loading ? "animate-spin text-blue-500" : ""} />
+              <RefreshCw size={15} className={loading ? "animate-spin text-[#2563EB]" : ""} />
             </button>
             <button
               onClick={handleCreate}
-              className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 rounded-xl font-black text-[10px] uppercase tracking-[0.2em] transition-all shadow-lg shadow-blue-600/20 flex items-center gap-2 active:scale-95"
+              className="h-9 px-4 inline-flex items-center gap-2 rounded-[8px] bg-[#2563EB] hover:bg-[#3B82F6] hover:shadow-[0_0_12px_rgba(37,99,235,0.35)] text-[#FAFAFA] text-[13px] font-medium transition-all cursor-pointer"
             >
-              <Plus size={16} /> New_Entry
+              <Plus size={16} /> New Briefing
             </button>
           </div>
         </header>
 
-        {/* Info Table Container */}
-        <div className="bg-[#121214] border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] overflow-hidden shadow-2xl relative">
+        {/* Info Table */}
+        <div className="bg-[#18181B] border border-[#27272A] rounded-[12px] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/5 bg-white/[0.01]">
-                  <th className="px-6 md:px-8 py-6 text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Ref_Title</th>
-                  <th className="hidden md:table-cell px-8 py-6 text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Payload_Preview</th>
-                  <th className="px-6 md:px-8 py-6 text-right text-[10px] font-black text-gray-500 uppercase tracking-[0.3em]">Command</th>
+                <tr className="border-b border-[#27272A] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#71717A]">
+                  <th className="px-5 py-3.5">Title & Meta</th>
+                  <th className="hidden md:table-cell px-5 py-3.5">Preview</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
-                <AnimatePresence mode="popLayout">
+              <tbody className="divide-y divide-[#27272A] text-[13px]">
                 {loading ? (
-                  <tr key="loading">
-                    <td colSpan={3} className="py-32 text-center text-xs font-mono text-gray-600 animate-pulse tracking-[0.4em]">
-                      Syncing_Archive...
+                  <tr>
+                    <td colSpan={3} className="py-16 text-center text-[#71717A]">
+                      Loading briefings...
                     </td>
                   </tr>
                 ) : infos.length === 0 ? (
-                  <tr key="empty">
-                    <td colSpan={3} className="py-32 text-center text-gray-600 font-mono text-[10px] uppercase tracking-widest">
-                      No intelligence found.
+                  <tr>
+                    <td colSpan={3} className="py-16 text-center text-[#71717A]">
+                      No information published yet.
                     </td>
                   </tr>
                 ) : (
-                  paginatedInfos.map((info, idx) => (
-                    <motion.tr 
-                      key={info.id} 
-                      initial={{ opacity: 0, y: 10 }} 
-                      animate={{ opacity: 1, y: 0 }} 
-                      transition={{ delay: idx * 0.05 }}
-                      className="group hover:bg-white/[0.02] transition-all"
+                  paginatedInfos.map((info) => (
+                    <tr
+                      key={info.id}
+                      className="group hover:bg-[#27272A]/40 transition-colors"
                     >
-                      {/* TITLE COLUMN */}
-                      <td className="px-6 md:px-8 py-6 md:py-7">
-                        <div className="flex items-center gap-4">
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-3.5">
                           {info.image_url && (
                             <img
                               src={info.image_url}
                               alt={info.title}
-                              className="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0"
+                              className="w-11 h-11 rounded-[8px] object-cover border border-[#27272A] shrink-0"
                             />
                           )}
-                          <div className="flex flex-col gap-1.5">
-                            <span className="text-white font-bold text-base md:text-lg tracking-tight group-hover:text-blue-400 transition-colors">
+                          <div className="min-w-0">
+                            <p className="font-medium text-sm text-[#FAFAFA] group-hover:text-[#3B82F6] transition-colors line-clamp-1">
                               {info.title}
-                            </span>
-                            <div className="flex items-center gap-3 text-[10px] text-gray-600 font-mono">
-                              <span className="text-blue-500/60 font-black">REF::{info.id}</span>
-                              <span className="flex items-center gap-1.5 uppercase">
-                                <Calendar size={12} /> {info.created_at?.substring(0, 10)}
+                            </p>
+                            <div className="flex items-center gap-2.5 text-[11px] text-[#71717A] font-numeric mt-1">
+                              <span>#{info.id}</span>
+                              {info.sender && (
+                                <span className="text-[#3B82F6]">
+                                  {info.sender}
+                                </span>
+                              )}
+                              <span className="inline-flex items-center gap-1">
+                                <Calendar size={11} />
+                                {info.created_at?.substring(0, 10)}
                               </span>
                             </div>
                           </div>
                         </div>
                       </td>
-                      
-                      {/* PREVIEW COLUMN - Hidden on mobile */}
-                      <td className="hidden md:table-cell px-8 py-7">
-                        <p className="text-gray-500 text-sm leading-relaxed line-clamp-2 max-w-lg font-light italic border-l border-white/5 pl-4 group-hover:border-blue-500/30 transition-colors">
-                          {info.body || "Empty Data Payload."}
+
+                      <td className="hidden md:table-cell px-5 py-4">
+                        <p className="text-[13px] text-[#A1A1AA] line-clamp-2 max-w-lg">
+                          {info.body || "No content."}
                         </p>
                       </td>
 
-                      {/* COMMAND COLUMN */}
-                      <td className="px-6 md:px-8 py-6 md:py-7 text-right">
-                        <div className="flex justify-end gap-2 md:opacity-0 md:group-hover:opacity-100 transition-all transform translate-x-0 md:translate-x-2 md:group-hover:translate-x-0">
-                          
-                          {/* GO TO DETAIL PAGE */}
+                      <td className="px-5 py-4 text-right">
+                        <div className="inline-flex items-center gap-1">
                           <Link
                             href={`/information/${info.id}`}
-                            className="p-2.5 bg-white/5 hover:bg-emerald-600/10 border border-white/5 hover:border-emerald-500/30 text-emerald-400 rounded-xl transition-all"
-                            title="Open Singular Page"
+                            title="View detail"
+                            className="p-2 rounded-[8px] text-[#A1A1AA] hover:text-[#22C55E] hover:bg-[#22C55E]/10 transition-colors"
                           >
-                            <ExternalLink size={16} />
+                            <ExternalLink size={15} />
                           </Link>
-
-                          {/* QUICK EDIT */}
-                          <button 
-                            onClick={() => handleEdit(info.id)} 
-                            className="p-2.5 bg-white/5 hover:bg-blue-600/10 border border-white/5 hover:border-blue-500/30 text-blue-400 rounded-xl transition-all"
-                            title="Edit Intel"
+                          <button
+                            onClick={() => handleEdit(info.id)}
+                            title="Edit briefing"
+                            className="p-2 rounded-[8px] text-[#A1A1AA] hover:text-[#3B82F6] hover:bg-[#2563EB]/10 transition-colors cursor-pointer"
                           >
-                            <Eye size={16} />
+                            <Edit2 size={15} />
                           </button>
-
-                          {/* DELETE */}
-                          <button 
-                            onClick={() => handleDelete(info.id)} 
-                            className="p-2.5 bg-white/5 hover:bg-rose-600/10 border border-white/5 hover:border-rose-500/30 text-rose-500 rounded-xl transition-all"
-                            title="Purge Record"
+                          <button
+                            onClick={() => handleDelete(info.id)}
+                            title="Delete briefing"
+                            className="p-2 rounded-[8px] text-[#A1A1AA] hover:text-[#EF4444] hover:bg-[#EF4444]/10 transition-colors cursor-pointer"
                           >
-                            <Trash2 size={16} />
+                            <Trash2 size={15} />
                           </button>
-
                         </div>
                       </td>
-                    </motion.tr>
+                    </tr>
                   ))
                 )}
-                </AnimatePresence>
               </tbody>
             </table>
           </div>
-          <div className="px-6 pb-4">
+          <div className="px-5 pb-4">
             <Pagination
               currentPage={currentPage}
               totalItems={infos.length}
@@ -260,20 +280,14 @@ export default function InformationPage() {
             />
           </div>
         </div>
-
-        {/* Footer */}
-        <footer className="mt-8 flex justify-between items-center px-6">
-          <p className="text-[10px] font-mono text-gray-600 uppercase tracking-[0.3em]">Vault_Count: {infos.length}</p>
-          <div className="flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-            <span className="text-[10px] font-mono text-gray-500 uppercase tracking-widest">Uplink_Live</span>
-          </div>
-        </footer>
       </div>
 
       <InformationModal
         isOpen={isOpen}
-        onClose={() => { setIsOpen(false); setSelectedInfo(null); }}
+        onClose={() => {
+          setIsOpen(false);
+          setSelectedInfo(null);
+        }}
         onSubmit={handleSubmit}
         initialData={selectedInfo}
       />

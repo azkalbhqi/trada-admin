@@ -92,11 +92,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   if (checking && !user) {
     return (
-      <div className="min-h-screen bg-[#0a0a0c] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <RefreshCw className="animate-spin text-blue-500" size={36} />
-          <span className="text-[10px] font-mono text-gray-500 uppercase tracking-[0.4em]">
-            Verifying_Clearance...
+      <div className="min-h-screen bg-[#09090B] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <RefreshCw className="animate-spin text-[#2563EB]" size={28} />
+          <span className="text-xs font-medium text-[#71717A]">
+            Checking session...
           </span>
         </div>
       </div>
@@ -104,9 +104,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="flex flex-col min-h-full bg-[#09090B]">
       <Navbar user={user} />
-      <main className="flex-1 md:ml-72 pt-16 md:pt-0">{children}</main>
+      <main className="flex-1 md:ml-64 pt-14 md:pt-0">{children}</main>
     </div>
   );
 }

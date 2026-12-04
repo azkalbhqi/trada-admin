@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @layer base {
+  body,
   .portal-theme {
     font-family: var(--font-lexend), sans-serif;
     background-color: #09090b;
